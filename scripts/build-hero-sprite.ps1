@@ -29,7 +29,7 @@ for ($i = 0; $i -lt $idMatches.Count; $i++) {
   $img = [regex]::Match($block, 'image:\s*"([^"]+)"')
   if (-not $img.Success) { continue }
   $rel = $img.Groups[1].Value
-  if (-not $rel.StartsWith('/')) { continue }
+  if (-not $rel.StartsWith('/') -or $rel.EndsWith('.svg')) { continue }
   $path = Join-Path $root ('public' + $rel)
   if (-not (Test-Path $path)) { Write-Host "Sin archivo, se omite: $rel"; continue }
   $items += [pscustomobject]@{ Id = [int]$idMatches[$i].Groups[1].Value; Path = $path }
@@ -64,13 +64,15 @@ $params = New-Object System.Drawing.Imaging.EncoderParameters 1
 $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), ([long]$quality)
 $sprite.Save($outImage, $encoder, $params)
 $sprite.Dispose()
+# Versión según el contenido: si el sprite cambia, cambia la URL y el navegador no usa la copia vieja
+$version = (Get-FileHash $outImage -Algorithm MD5).Hash.Substring(0, 8).ToLower()
 
 $ts = @"
 // Archivo generado por scripts/build-hero-sprite.ps1: no editar a mano.
 // Posicion de la miniatura de cada producto dentro de public/images/hero/hero-sprite.jpg.
 
 export const HERO_SPRITE = {
-  url: "/images/hero/hero-sprite.jpg",
+  url: "/images/hero/hero-sprite.jpg?v=$version",
   cell: $cell,
   cols: $cols,
   rows: $rows,

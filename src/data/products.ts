@@ -1750,12 +1750,12 @@ Hidrolavadora eléctrica para lavar vehículos, pisos, fachadas y equipos.
     price: 480000,
     shortDescription: "Demoledor industrial de 1300W con 20 J de energía de impacto y 3800 golpes/min. Encastre hexagonal, sistema antivibración, maletín y 2 cinceles.",
     category: "Herramientas Eléctricas",
-    image: "/images/productos/demoledor-total-uth2130016-1.jpg",
+    image: "/images/productos/demoledor-total-uth2130016-v2-1.jpg",
     images: [
-      "/images/productos/demoledor-total-uth2130016-1.jpg",
-      "/images/productos/demoledor-total-uth2130016-2.jpg",
+      "/images/productos/demoledor-total-uth2130016-v2-1.jpg",
+      "/images/productos/demoledor-total-uth2130016-v2-2.jpg",
       "/images/productos/demoledor-total-uth2130016-3.jpg",
-      "/images/productos/demoledor-total-uth2130016-4.jpg",
+      "/images/productos/demoledor-total-uth2130016-v2-4.jpg",
       "/images/productos/demoledor-total-uth2130016-5.jpg",
     ],
     description: `## TOTAL Industrial UTH2130016
@@ -1786,9 +1786,9 @@ Martillo demoledor para **cincelar concreto, ladrillo, piedra y asfalto**.
     price: 450000,
     shortDescription: "Rotomartillo industrial de 1050W con 3 funciones. Perfora hasta 26 mm en concreto, 13 mm en acero y 40 mm en madera. Incluye maletín, brocas y cincel.",
     category: "Herramientas Eléctricas",
-    image: "/images/productos/rotomartillo-total-uth110266-1.jpg",
+    image: "/images/productos/rotomartillo-total-uth110266-v2-1.jpg",
     images: [
-      "/images/productos/rotomartillo-total-uth110266-1.jpg",
+      "/images/productos/rotomartillo-total-uth110266-v2-1.jpg",
       "/images/productos/rotomartillo-total-uth110266-2.jpg",
       "/images/productos/rotomartillo-total-uth110266-3.jpg",
       "/images/productos/rotomartillo-total-uth110266-4.jpg",
