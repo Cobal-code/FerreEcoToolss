@@ -2,7 +2,7 @@
 // Posicion de la miniatura de cada producto dentro de public/images/hero/hero-sprite.jpg.
 
 export const HERO_SPRITE = {
-  url: "/images/hero/hero-sprite.jpg?v=d52a370c",
+  url: "/images/hero/hero-sprite.jpg?v=76816ce2",
   cell: 48,
   cols: 8,
   rows: 6,

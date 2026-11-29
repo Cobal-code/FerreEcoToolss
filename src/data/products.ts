@@ -993,7 +993,7 @@ El kit incluye **3 copas de impacto**, ideales para trabajos mecánicos de alto 
       "/images/productos/PPT-10RX+FC1.jpg",
       "/images/productos/PPT-10RX+FC2.jpg",
       "/images/productos/PPT-10RX+FC3.jpg",
-      "/images/productos/PPT-10RX+FC5.jpg",
+      "/images/productos/PPT-10RX+FC5-v2.jpg",
     ],
     description: `El **hombre solo de presión TRUPER de 10"** es una herramienta indispensable para sujeción firme y segura. Su **mordaza recta** permite un agarre preciso en piezas planas o de bordes rectos, y el mango recubierto en vinil ofrece comodidad y control.
 
@@ -1519,9 +1519,9 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
     price: 250000,
     shortDescription: "Licuadora de 1000W con vaso de vidrio de 1,7 litros y 5 funciones: batir, puré, triturar, picar y pulso. Cuchilla desmontable para limpiar con facilidad.",
     category: "Hogar",
-    image: "/images/productos/licuadora-universal-1000w-1.jpg",
+    image: "/images/productos/licuadora-universal-1000w-v2-1.jpg",
     images: [
-      "/images/productos/licuadora-universal-1000w-1.jpg",
+      "/images/productos/licuadora-universal-1000w-v2-1.jpg",
       "/images/productos/licuadora-universal-1000w-2.jpg",
       "/images/productos/licuadora-universal-1000w-3.jpg",
       "/images/productos/licuadora-universal-1000w-4.jpg",
@@ -1655,9 +1655,9 @@ Plomada de **latón** para verificar verticales en obra, plomería y topografía
     price: 55000,
     shortDescription: "Alicate de presión de 10\" en acero cromo vanadio, con mordaza superior soldada con cobre y quijada recta para piezas planas y planchas de metal.",
     category: "Sujeción",
-    image: "/images/productos/alicate-presion-stanley-84-371-1.jpg",
+    image: "/images/productos/alicate-presion-stanley-84-371-v2-1.jpg",
     images: [
-      "/images/productos/alicate-presion-stanley-84-371-1.jpg",
+      "/images/productos/alicate-presion-stanley-84-371-v2-1.jpg",
       "/images/productos/alicate-presion-stanley-84-371-2.jpg",
       "/images/productos/alicate-presion-stanley-84-371-3.jpg",
     ],
@@ -1716,9 +1716,9 @@ Pinza de presión de **10"** con mordaza curva para máxima sujeción en superfi
     price: 380000,
     shortDescription: "Hidrolavadora eléctrica de 1400W con presión máxima de 130 bar (1900 psi) y caudal de 5,5 L/min. Motor de cobre, bomba de metal y parada automática.",
     category: "Bombas e Hidrolavadoras",
-    image: "/images/productos/hidrolavadora-total-1400w-1.jpg",
+    image: "/images/productos/hidrolavadora-total-1400w-v2-1.jpg",
     images: [
-      "/images/productos/hidrolavadora-total-1400w-1.jpg",
+      "/images/productos/hidrolavadora-total-1400w-v2-1.jpg",
       "/images/productos/hidrolavadora-total-1400w-2.jpg",
       "/images/productos/hidrolavadora-total-1400w-3.jpg",
       "/images/productos/hidrolavadora-total-1400w-4.jpg",
@@ -1855,9 +1855,9 @@ Juego de copas con rache para mecánica y mantenimiento.
     price: 45000,
     shortDescription: "Cautín de 100W para trabajo pesado, con temperatura máxima de 500 °C, punta de cobre niquelada y 3 puntas incluidas.",
     category: "Herramientas Eléctricas",
-    image: "/images/productos/cautin-truper-cau-100-1.jpg",
+    image: "/images/productos/cautin-truper-cau-100-v2-1.jpg",
     images: [
-      "/images/productos/cautin-truper-cau-100-1.jpg",
+      "/images/productos/cautin-truper-cau-100-v2-1.jpg",
       "/images/productos/cautin-truper-cau-100-2.jpg",
     ],
     description: `## TRUPER CAU-100
