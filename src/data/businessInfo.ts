@@ -5,9 +5,9 @@
 import { BUSINESS_ADDRESS } from "@/data/businessLocation";
 
 /** Razón social o nombre del titular del comercio */
-export const LEGAL_NAME: string | null = null;
+export const LEGAL_NAME: string | null = "Ferrelectricos Castellanos";
 /** NIT con dígito de verificación, p. ej. "900123456-7" */
-export const NIT: string | null = null;
+export const NIT: string | null = "1233697237-6";
 export const TRADE_NAME = "FerreEcoTools";
 export const CITY = "Villavicencio, Meta, Colombia";
 export const ADDRESS = `${BUSINESS_ADDRESS}, Meta, Colombia`;
