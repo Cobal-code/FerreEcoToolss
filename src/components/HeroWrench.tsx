@@ -6,6 +6,7 @@ import { buildWrench, COMPACT_WRENCH, DESKTOP_WRENCH, type WrenchCell } from "@/
 import { getWebpSrc } from "@/lib/imageSrc";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { Product } from "@/contexts/CartContext";
+import { getProductPath } from "@/lib/seo";
 
 /*
  * Llave mixta horizontal formada por fotos reales de productos.
@@ -68,7 +69,7 @@ const TileView = memo(({ tile, cols, rows, active, tabbable, onClick, onFocusTil
 
   return (
     <Link
-      to={`/producto/${product.id}`}
+      to={getProductPath(product)}
       className="wrench-tile"
       style={style}
       data-wrench-tile

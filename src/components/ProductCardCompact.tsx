@@ -6,8 +6,9 @@ import { AddToCartButton } from "@/components/AddToCartButton";
 import { useCart } from "@/contexts/CartContext";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { getSaleTimeRemaining } from "@/utils/saleEndDate";
+import { getCampaignEndDate, getTimeRemaining } from "@/utils/saleEndDate";
 import { ProductCardImage } from "@/components/ProductCardImage";
+import { getProductPath } from "@/lib/seo";
 
 interface ProductCardCompactProps {
   product: Product;
@@ -111,12 +112,14 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
   const { addToCart } = useCart();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
-  // Use deterministic sale end time based on product ID
+  // Reloj solo durante una campaña real con fecha de cierre (ver utils/saleEndDate.ts)
+  const campaignEnd = product.isOnSale ? getCampaignEndDate() : null;
+  const campaignEndTime = campaignEnd?.getTime();
   useEffect(() => {
-    if (!product.isOnSale) return;
+    if (!campaignEndTime) return;
 
     const calculateTimeLeft = (): TimeLeft => {
-      const remaining = getSaleTimeRemaining(product.id);
+      const remaining = getTimeRemaining(new Date(campaignEndTime));
       return {
         days: remaining.days,
         hours: remaining.hours,
@@ -131,7 +134,7 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [product.isOnSale, product.id]);
+  }, [campaignEndTime]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("es-CL", {
@@ -152,7 +155,7 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
       )}
 
       <CardHeader className="p-3 pb-0 space-y-0">
-        <Link to={`/producto/${product.id}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to={getProductPath(product)} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div className="relative aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
             {product.image.startsWith('/') || product.image.startsWith('http') ? (
               <ProductCardImage
@@ -170,7 +173,7 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
           {product.category}
         </span>
-        <Link to={`/producto/${product.id}`} className="focus-visible:outline-none focus-visible:underline">
+        <Link to={getProductPath(product)} className="focus-visible:outline-none focus-visible:underline">
           <h3 className="font-semibold text-[15px] leading-snug min-h-[2.6em] group-hover:text-primary transition-colors line-clamp-2">
             {product.name}
           </h3>
@@ -182,7 +185,7 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
         </p>
 
         <div className="space-y-2.5 mt-auto">
-          {product.isOnSale && (
+          {campaignEnd && (
             <CountdownTimer timeLeft={timeLeft} />
           )}
 

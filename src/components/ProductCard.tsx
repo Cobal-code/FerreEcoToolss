@@ -9,9 +9,10 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { StarRating } from "@/components/reviews/StarRating";
-import { getSaleTimeRemaining } from "@/utils/saleEndDate";
+import { getCampaignEndDate, getTimeRemaining } from "@/utils/saleEndDate";
 import { ProductCardImage } from "@/components/ProductCardImage";
 import { getCardSummary } from "@/lib/plainText";
+import { getProductPath } from "@/lib/seo";
 
 interface ProductCardProps {
   product: Product;
@@ -24,12 +25,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const { ref: cardRef, inView } = useInView<HTMLDivElement>();
   const { averageRating, totalReviews } = useProductReviews(product.id, inView);
 
-  // Use deterministic sale end time based on product ID
+  // Reloj solo durante una campaña real con fecha de cierre (ver utils/saleEndDate.ts)
+  const campaignEnd = product.isOnSale ? getCampaignEndDate() : null;
+  const campaignEndTime = campaignEnd?.getTime();
   useEffect(() => {
-    if (!product.isOnSale) return;
+    if (!campaignEndTime) return;
 
     const calculateTimeLeft = () => {
-      const remaining = getSaleTimeRemaining(product.id);
+      const remaining = getTimeRemaining(new Date(campaignEndTime));
       // Convert days to hours for compact display
       const totalHours = (remaining.days * 24) + remaining.hours;
       return {
@@ -45,7 +48,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [product.isOnSale, product.id]);
+  }, [campaignEndTime]);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("es-CL", {
@@ -59,7 +62,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   return (
     <Card ref={cardRef} className="group h-full flex flex-col relative overflow-hidden hover:shadow-soft-hover hover:-translate-y-1 hover:border-border">
       <CardHeader className="p-3 pb-0 space-y-0">
-        <Link to={`/producto/${product.id}`} className="relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link to={getProductPath(product)} className="relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div className="relative aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
             {product.image.startsWith('/') || product.image.startsWith('http') ? (
               <ProductCardImage
@@ -90,7 +93,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </div>
           )}
         </div>
-        <Link to={`/producto/${product.id}`} className="focus-visible:outline-none focus-visible:underline">
+        <Link to={getProductPath(product)} className="focus-visible:outline-none focus-visible:underline">
           <h3 className="font-semibold text-[15px] sm:text-base leading-snug min-h-[2.6em] group-hover:text-primary transition-colors line-clamp-2">
             {product.name}
           </h3>
@@ -100,7 +103,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         </p>
         <div className="space-y-2.5 mt-auto">
           {/* Compact countdown timer for sale products */}
-          {product.isOnSale && (
+          {campaignEnd && (
             <div className="flex items-center gap-1.5 rounded-lg bg-destructive/[0.06] border border-destructive/15 text-destructive px-2.5 py-1.5 text-xs font-semibold">
               <Clock className="h-3.5 w-3.5 flex-shrink-0" />
               <span className="whitespace-nowrap tabular-nums">

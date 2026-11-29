@@ -1,6 +1,12 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const Privacy = () => {
+  usePageMeta({
+    title: "Política de Privacidad | FerreEcoTools",
+    description: "Cómo FerreEcoTools recolecta, usa y protege tus datos personales conforme a la Ley 1581 de 2012 de protección de datos en Colombia.",
+    path: "/privacidad",
+  });
   return (
     <div className="min-h-screen py-10 md:py-14">
       <div className="container mx-auto px-4">

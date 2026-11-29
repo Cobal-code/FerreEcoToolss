@@ -1,5 +1,7 @@
 import { Facebook, Instagram, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ADDRESS, CITY, LEGAL_NAME, NIT, PAYMENT_METHODS, SIC_URL, TRADE_NAME } from "@/data/businessInfo";
+import { GOOGLE_MAPS_URL } from "@/data/businessLocation";
 
 const linkClass =
   "inline-flex py-0.5 text-ink-foreground/65 transition-colors duration-200 hover:text-primary focus-visible:outline-none focus-visible:text-primary";
@@ -32,13 +34,13 @@ export const Footer = () => {
                 <span>ferreecotools@gmail.com</span>
               </a>
               <a
-                href="https://maps.app.goo.gl/DLiVB7Tn9PNR1ecH7"
+                href={GOOGLE_MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-3 hover:text-primary transition-colors"
               >
                 <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
-                <span className="leading-relaxed">Calle 26B 60b-16este, Comuna 10, Villavicencio, Meta, 500008, Colombia</span>
+                <span className="leading-relaxed">{ADDRESS}</span>
               </a>
             </div>
           </div>
@@ -120,22 +122,35 @@ export const Footer = () => {
               </a>
             </div>
             <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-foreground/45 mb-3">Métodos de Pago</h4>
-            <div className="flex gap-2 flex-wrap">
-              <div className="px-3 py-1.5 rounded-md text-xs font-semibold bg-ink-foreground/[0.08] text-ink-foreground/80 ring-1 ring-ink-foreground/10">
-                VISA
-              </div>
-              <div className="px-3 py-1.5 rounded-md text-xs font-semibold bg-ink-foreground/[0.08] text-ink-foreground/80 ring-1 ring-ink-foreground/10">
-                Mastercard
-              </div>
-              <div className="px-3 py-1.5 rounded-md text-xs font-semibold bg-ink-foreground/[0.08] text-ink-foreground/80 ring-1 ring-ink-foreground/10">
-                Webpay
-              </div>
-            </div>
+            <p className="text-xs text-ink-foreground/55 mb-2.5">Pago contra entrega con:</p>
+            <ul className="flex gap-2 flex-wrap" aria-label="Medios de pago aceptados">
+              {PAYMENT_METHODS.map((method) => (
+                <li
+                  key={method}
+                  className="px-3 py-1.5 rounded-md text-xs font-semibold bg-ink-foreground/[0.08] text-ink-foreground/80 ring-1 ring-ink-foreground/10"
+                >
+                  {method}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-ink-foreground/10 text-center text-sm text-ink-foreground/50">
-          <p>&copy; 2025 FerreEcoTools. Todos los derechos reservados.</p>
+        <div className="mt-12 pt-6 border-t border-ink-foreground/10 flex flex-col items-center gap-4 text-center text-sm text-ink-foreground/50">
+          {/* Datos del comercio (Ley 1480 de 2011, art. 50) */}
+          <p className="text-xs leading-relaxed text-ink-foreground/60">
+            {LEGAL_NAME ?? TRADE_NAME}
+            {NIT && <> · NIT {NIT}</>} · Domicilio: {CITY}
+          </p>
+          <a
+            href={SIC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold text-ink-foreground/80 ring-1 ring-ink-foreground/15 transition-colors hover:text-primary hover:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Superintendencia de Industria y Comercio · www.sic.gov.co
+          </a>
+          <p>&copy; {new Date().getFullYear()} FerreEcoTools. Todos los derechos reservados.</p>
         </div>
       </div>
     </footer>

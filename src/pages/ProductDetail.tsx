@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, Navigate } from "react-router-dom";
 import { products } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,14 +28,26 @@ import { CountdownTimer } from "@/components/CountdownTimer";
 import { ProductRatingSummary } from "@/components/reviews/ProductRatingSummary";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { useProductReviews } from "@/hooks/useProductReviews";
-import { getSaleEndDate } from "@/utils/saleEndDate";
+import { getCampaignEndDate } from "@/utils/saleEndDate";
 import { getWebpSrc } from "@/lib/imageSrc";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { findProductByParam, getProductDescription, getProductPath, getProductTitle, SITE_URL } from "@/lib/seo";
 
 const ProductDetail = () => {
-  const { id } = useParams();
+  const { slug: id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const product = products.find((p) => p.id === Number(id));
+  const product = findProductByParam(products, id);
+  usePageMeta(
+    product
+      ? {
+          title: getProductTitle(product),
+          description: getProductDescription(product),
+          path: getProductPath(product),
+          image: product.image.startsWith("/") ? `${SITE_URL}${product.image}` : undefined,
+        }
+      : { title: "Producto no encontrado | FerreEcoTools" },
+  );
   const reviewsSectionRef = useRef<HTMLDivElement>(null);
   const { averageRating, totalReviews } = useProductReviews(product?.id || 0);
   
@@ -59,6 +71,11 @@ const ProductDetail = () => {
   const scrollToReviews = () => {
     reviewsSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Enlaces antiguos con número (/producto/18): redirige a la dirección amigable
+  if (product && id !== getProductPath(product).slice("/producto/".length)) {
+    return <Navigate to={getProductPath(product)} replace />;
+  }
 
   if (!product) {
     return (
@@ -123,8 +140,8 @@ const ProductDetail = () => {
   const isImageUrl = (img: string) => img.startsWith('/') || img.startsWith('http');
   const currentImage = allImages[selectedImage] || allImages[0] || product.image;
 
-  // Get deterministic sale end date based on product ID
-  const saleEndDate = getSaleEndDate(product.id);
+  // Reloj solo durante una campaña real con fecha de cierre (ver utils/saleEndDate.ts)
+  const saleEndDate = getCampaignEndDate();
 
   return (
     <div className="min-h-screen py-6 md:py-10">
@@ -280,7 +297,7 @@ const ProductDetail = () => {
               )}
               
               {/* Countdown Timer for Sale Products */}
-              {product.isOnSale && (
+              {product.isOnSale && saleEndDate && (
                 <div className="pt-2">
                   <CountdownTimer endDate={saleEndDate} />
                 </div>

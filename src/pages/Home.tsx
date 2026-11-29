@@ -65,7 +65,7 @@ const Home = () => {
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                 </span>
                 <Clock className="h-3.5 w-3.5 text-primary" />
-                <span className="text-xs sm:text-sm font-semibold text-primary">¡Ofertas por tiempo limitado!</span>
+                <span className="text-xs sm:text-sm font-semibold text-primary">¡Ofertas especiales en herramientas!</span>
               </div>
 
               <h1 className="font-display text-[2.15rem] leading-[1.08] sm:text-5xl lg:text-6xl font-extrabold mb-5 text-primary-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-1000">

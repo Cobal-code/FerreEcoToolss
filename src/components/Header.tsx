@@ -17,6 +17,7 @@ import { useState, useEffect, useRef } from "react";
 import { normalizeText } from "@/utils/normalizeText";
 import { getWebpSrc } from "@/lib/imageSrc";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { getProductPath } from "@/lib/seo";
 
 export const Header = () => {
   const { getCartCount } = useCart();
@@ -79,7 +80,7 @@ export const Header = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedIndex >= 0 && selectedIndex < filteredProducts.length) {
-      navigate(`/producto/${filteredProducts[selectedIndex].id}`);
+      navigate(getProductPath(filteredProducts[selectedIndex]));
       setSearchQuery("");
       setShowSuggestions(false);
       setSelectedIndex(-1);
@@ -91,8 +92,8 @@ export const Header = () => {
     }
   };
 
-  const handleProductClick = (productId: number) => {
-    navigate(`/producto/${productId}`);
+  const handleProductClick = (product: { id: number; name: string }) => {
+    navigate(getProductPath(product));
     setSearchQuery("");
     setShowSuggestions(false);
     setSelectedIndex(-1);
@@ -135,7 +136,7 @@ export const Header = () => {
         {filteredProducts.map((product, index) => (
           <Link
             key={product.id}
-            to={`/producto/${product.id}`}
+            to={getProductPath(product)}
             className={`w-full rounded-lg px-3 py-2.5 flex items-center gap-3 transition-colors text-left ${
               index === selectedIndex ? "bg-muted" : "hover:bg-muted"
             }`}

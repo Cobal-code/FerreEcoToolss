@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Search, SlidersHorizontal, TrendingUp } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { normalizeText } from "@/utils/normalizeText";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { CATEGORY_DESCRIPTIONS, getCategoryTitle } from "@/lib/seo";
 
 const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,6 +27,23 @@ const Shop = () => {
   const [filteredProducts, setFilteredProducts] = useState(products);
   const [showBestsellersOnly, setShowBestsellersOnly] = useState(
     searchParams.get("filter") === "bestsellers"
+  );
+
+  // Título y descripción propios de cada categoría para buscadores
+  const categoryMeta = selectedCategory !== "all" ? CATEGORY_DESCRIPTIONS[selectedCategory] : undefined;
+  usePageMeta(
+    categoryMeta
+      ? {
+          title: getCategoryTitle(selectedCategory),
+          description: categoryMeta,
+          path: `/tienda?category=${encodeURIComponent(selectedCategory)}`,
+        }
+      : {
+          title: "Tienda de herramientas | FerreEcoTools",
+          description:
+            "Catálogo completo de FerreEcoTools: herramientas manuales y eléctricas, bombas, hidrolavadoras, medición y seguridad. Pago contra entrega y envíos a toda Colombia.",
+          path: "/tienda",
+        },
   );
 
   // Get bestsellers sorted by lowest stock (simulates high demand) - returns only top 8

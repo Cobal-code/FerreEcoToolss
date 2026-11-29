@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, ArrowRight } from "lucide-react";
 import { getWebpSrc } from "@/lib/imageSrc";
+import { getProductPath } from "@/lib/seo";
 
 const Cart = () => {
   const { cart, removeFromCart, updateQuantity, getCartTotal } = useCart();
@@ -61,7 +62,7 @@ const Cart = () => {
                 <div className="flex gap-4">
                   {/* Image */}
                   <Link
-                    to={`/producto/${item.id}`}
+                    to={getProductPath(item)}
                     className="bg-muted/50 dark:bg-white rounded-xl overflow-hidden flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0"
                   >
                     {item.image.startsWith('/') || item.image.startsWith('http') ? (
@@ -84,7 +85,7 @@ const Cart = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <Link
-                          to={`/producto/${item.id}`}
+                          to={getProductPath(item)}
                           className="font-semibold text-sm sm:text-base leading-snug hover:text-primary transition-colors line-clamp-2"
                         >
                           {item.name}

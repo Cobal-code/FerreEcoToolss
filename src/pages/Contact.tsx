@@ -1,3 +1,4 @@
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { LocationMap } from "@/components/LocationMap";
 
 const Contact = () => {
+  usePageMeta({
+    title: "Contacto y tienda física | FerreEcoTools",
+    description: "Visítanos en Calle 27B #60BE-18, Barrio La Reliquia, Villavicencio, o escríbenos por WhatsApp al +57 313 790 6406. Atención personalizada en herramientas.",
+    path: "/contacto",
+  });
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -227,11 +233,9 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Ubicación</h3>
-                      <p className="text-muted-foreground">Villavicencio</p>
-                      <p className="text-muted-foreground">Meta, Colombia</p>
+                      <p className="text-muted-foreground">Calle 27B #60BE-18, Manzana 79 Casa 7</p>
                       <p className="text-muted-foreground">Barrio La Reliquia</p>
-                      <p className="text-muted-foreground">Direccion: Calle 27 B # 60BE-18</p>
-                      <p className="text-muted-foreground">Manzana 79 Casa 7</p>
+                      <p className="text-muted-foreground">Villavicencio, Meta, Colombia</p>
                     </div>
                   </div>
                 </CardContent>
