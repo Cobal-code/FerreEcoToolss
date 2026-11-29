@@ -7,7 +7,7 @@ import { useCart } from "@/contexts/CartContext";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getSaleTimeRemaining } from "@/utils/saleEndDate";
-import { SmartImage } from "@/components/SmartImage";
+import { ProductCardImage } from "@/components/ProductCardImage";
 
 interface ProductCardCompactProps {
   product: Product;
@@ -153,13 +153,12 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
 
       <CardHeader className="p-3 pb-0 space-y-0">
         <Link to={`/producto/${product.id}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <div className="aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
             {product.image.startsWith('/') || product.image.startsWith('http') ? (
-              <SmartImage
+              <ProductCardImage
                 src={product.image}
                 alt={product.name}
                 sizes="(max-width: 640px) 80vw, (max-width: 1024px) 30vw, 300px"
-                className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
               />
             ) : (
               <span className="text-5xl">{product.image}</span>

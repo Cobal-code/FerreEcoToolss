@@ -10,7 +10,7 @@ import { useState, useEffect } from "react";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { StarRating } from "@/components/reviews/StarRating";
 import { getSaleTimeRemaining } from "@/utils/saleEndDate";
-import { SmartImage } from "@/components/SmartImage";
+import { ProductCardImage } from "@/components/ProductCardImage";
 import { getCardSummary } from "@/lib/plainText";
 
 interface ProductCardProps {
@@ -60,13 +60,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     <Card ref={cardRef} className="group h-full flex flex-col relative overflow-hidden hover:shadow-soft-hover hover:-translate-y-1 hover:border-border">
       <CardHeader className="p-3 pb-0 space-y-0">
         <Link to={`/producto/${product.id}`} className="relative block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <div className="aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl flex items-center justify-center bg-muted/50 dark:bg-white">
             {product.image.startsWith('/') || product.image.startsWith('http') ? (
-              <SmartImage
+              <ProductCardImage
                 src={product.image}
                 alt={product.name}
                 sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 300px"
-                className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
               />
             ) : (
               <span className="text-5xl sm:text-6xl">{product.image}</span>
