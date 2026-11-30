@@ -63,12 +63,14 @@ export const shippingLabelFor = (codCity?: boolean) =>
 export interface StoredOrder {
   orderRef: string;
   createdAt: string;
-  channel: "contra_entrega";
+  channel: "formulario";
+  /** pedido: Villavicencio (contra entrega); cotizacion: envío nacional por acordar */
+  requestType: "pedido" | "cotizacion";
   customer: { fullName: string; phone: string; address: string; city: string; notes?: string };
   summary: OrderSummary;
   termsVersion: string;
   privacyVersion: string;
-  marketingOptIn: boolean;
+  consentTextVersion: string;
 }
 
 const LAST_ORDER_KEY = "ferreecotools-last-order";

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { checkRateLimit, createRateLimitResponse } from "../_shared/rate-limiter.ts";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { validateCartItems, calculateTotal } from "../_shared/products.ts";
+import { isCodCityName } from "../_shared/consent.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
@@ -141,6 +142,7 @@ const handler = async (req: Request): Promise<Response> => {
     const serverTotal = calculateTotal(validatedCart);
 
     // Sanitize all user inputs
+    const isCod = isCodCityName(customerInfo.city);
     const safeCustomerInfo = {
       fullName: htmlEncode(customerInfo.fullName),
       phone: htmlEncode(customerInfo.phone),
@@ -243,16 +245,16 @@ const handler = async (req: Request): Promise<Response> => {
                     </tr>
                     <tr>
                       <td colspan="3" style="padding: 10px; text-align: right;">Transporte:</td>
-                      <td style="padding: 10px; text-align: right;">POR COTIZAR</td>
+                      <td style="padding: 10px; text-align: right;">${isCod ? "GRATIS" : "POR COTIZAR"}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="section" style="background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107;">
-                <strong>💰 Método de Pago:</strong> Contra Entrega (COD)
-                <br>
-                <small><strong>Acción:</strong> cotizar el transporte e informar al cliente por WhatsApp el valor, el plazo y el total final (${formatPrice(serverTotal)} + transporte). Despachar solo con su aceptación.</small>
+                ${isCod
+                  ? `<strong>💰 Pedido en Villavicencio:</strong> pago contra entrega, envío gratis, entrega en 24 horas.<br><small><strong>Acción:</strong> confirmar por WhatsApp y entregar. Total a cobrar: ${formatPrice(serverTotal)}.</small>`
+                  : `<strong>📦 Solicitud de cotización (envío nacional):</strong> no hay pago contra entrega.<br><small><strong>Acción:</strong> cotizar el envío con la transportadora, informar al cliente por WhatsApp el valor aproximado y el total (${formatPrice(serverTotal)} + envío), acordar el pago por transferencia y despachar solo con su aceptación.</small>`}
               </div>
 
               <div class="section" style="font-size: 12px; color: #555;">
@@ -281,7 +283,9 @@ const handler = async (req: Request): Promise<Response> => {
       body: JSON.stringify({
         from: "FerreEcoTools Pedidos <onboarding@resend.dev>",
         to: ["ferreecotools@gmail.com"],
-        subject: `Pedido ${orderCode} COD - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)} + transporte`,
+        subject: isCod
+          ? `Pedido ${orderCode} Villavicencio (contra entrega) - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)}`
+          : `Cotización ${orderCode} envío nacional - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)} + envío`,
         html: emailHtml,
       }),
     });

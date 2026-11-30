@@ -64,7 +64,7 @@ const Home = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6 sm:gap-10 lg:gap-16 items-center">
             {/* Left Content */}
             <div className="text-center lg:text-left">
               {/* Urgency Badge */}
@@ -118,12 +118,12 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Right Content - Llave mixta horizontal formada por productos reales (desde tablet) */}
-            <div className="relative hidden md:block">
+            {/* Llave mixta horizontal formada por productos reales: en celular va debajo de los botones */}
+            <div className="relative pb-3 md:pb-0">
               <HeroWrench>
                 {/* Insignia con el mayor descuento real del catálogo */}
                 {maxDiscount > 0 && (
-                <div className="absolute bottom-0 left-1/2 z-30 -translate-x-1/2 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground shadow-xl shadow-black/30 ring-4 ring-ink xl:px-4 xl:py-2">
+                <div className="relative z-30 mx-auto mt-3 w-fit rounded-full bg-secondary px-3 py-1.5 md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:-translate-x-1/2 text-secondary-foreground shadow-xl shadow-black/30 ring-4 ring-ink xl:px-4 xl:py-2">
                   <div className="flex items-center gap-1.5 xl:gap-2">
                     <Zap className="h-3.5 w-3.5 xl:h-4 xl:w-4" aria-hidden="true" />
                     <span className="whitespace-nowrap text-xs font-bold">Hasta {maxDiscount}% OFF</span>

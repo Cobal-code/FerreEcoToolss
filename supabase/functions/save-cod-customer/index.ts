@@ -5,6 +5,7 @@ import { checkRateLimit, createRateLimitResponse } from "../_shared/rate-limiter
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { validateCartItems, calculateTotal } from "../_shared/products.ts";
 import { encryptPII } from "../_shared/encryption.ts";
+import { isCodCityName, ORDER_CONSENT_PURPOSES, ORDER_CONSENT_TEXTS } from "../_shared/consent.ts";
 
 // Input validation schemas
 const cartItemSchema = z.object({
@@ -20,7 +21,8 @@ const customerDataSchema = z.object({
   phone: z.string().trim().min(7).max(20).regex(/^[\d+\-\s()]+$/, "Teléfono inválido"),
   address: z.string().trim().min(5).max(500),
   city: z.string().trim().min(2).max(100),
-  acceptsPromotions: z.boolean(),
+  // Ya no se pide en la compra: la publicidad se autoriza aparte, después del pedido
+  acceptsPromotions: z.boolean().optional(),
 });
 
 const relatedProductSchema = z.object({
@@ -29,15 +31,26 @@ const relatedProductSchema = z.object({
   category: z.string().trim().min(1).max(100),
 });
 
-// Autorización de tratamiento de datos (obligatoria) y aceptación de términos del pedido
-const consentSchema = z.object({
-  dataTreatment: z.literal(true),
-  termsAccepted: z.literal(true),
-  marketing: z.boolean(),
-  privacyVersion: z.string().trim().min(1).max(40),
-  termsVersion: z.string().trim().min(1).max(40),
-  source: z.string().trim().min(1).max(60),
-});
+// Casilla única obligatoria: términos + tratamiento de datos para gestionar el pedido.
+// También se acepta la forma anterior (dos casillas) mientras se actualiza el sitio publicado.
+const consentSchema = z.union([
+  z.object({
+    accepted: z.literal(true),
+    textVersion: z.string().trim().min(1).max(40),
+    privacyVersion: z.string().trim().min(1).max(40),
+    termsVersion: z.string().trim().min(1).max(40),
+    source: z.string().trim().min(1).max(60),
+  }),
+  z
+    .object({
+      dataTreatment: z.literal(true),
+      termsAccepted: z.literal(true),
+      privacyVersion: z.string().trim().min(1).max(40),
+      termsVersion: z.string().trim().min(1).max(40),
+      source: z.string().trim().min(1).max(60),
+    })
+    .transform((c) => ({ ...c, accepted: true as const, textVersion: "2026-11-29" })),
+]);
 
 const requestBodySchema = z.object({
   // Identificador generado por el navegador: el mismo pedido reintentado no se duplica
@@ -111,8 +124,22 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     const { orderRef, consent, customerData, cart, relatedProducts } = validationResult.data;
-    // La publicidad solo se activa con la casilla opcional marcada por la persona
-    const marketingOptIn = consent.marketing === true && customerData.acceptsPromotions === true;
+    // Comprar no suscribe a publicidad: esa autorización se da aparte (función order-consent)
+    const marketingOptIn = false;
+    // El servidor decide si es pedido definitivo (Villavicencio) o solicitud de cotización
+    const requestType = isCodCityName(customerData.city) ? "pedido" : "cotizacion";
+    // Evidencia: el texto se toma de la versión publicada en el servidor, nunca del navegador
+    const consentText =
+      ORDER_CONSENT_TEXTS[consent.textVersion] ??
+      (consent.textVersion === "2026-11-29"
+        ? "Casillas anteriores: aceptación de Términos y autorización de datos para gestionar el pedido"
+        : null);
+    if (!consentText) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Versión de autorización no reconocida. Recarga la página." }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } },
+      );
+    }
 
     // Validate cart items with server-side prices (prevents price manipulation)
     const validatedCart = validateCartItems(cart.map(item => ({ 
@@ -168,8 +195,35 @@ const handler = async (req: Request): Promise<Response> => {
       privacy_policy_version: consent.privacyVersion,
       terms_version: consent.termsVersion,
       consent_source: consent.source,
-      marketing_consent_at: marketingOptIn ? now : null,
+      marketing_consent_at: null,
       order_subtotal: calculateTotal(validatedCart),
+      request_type: requestType,
+      consent_text_version: consent.textVersion,
+    };
+
+    // 1. Evidencia de la autorización, ligada a la confirmación de este pedido
+    const consentEvent = requestType === "pedido" ? "pedido_confirmado" : "solicitud_cotizacion";
+    const { error: consentError } = await supabase.from("order_consents").insert({
+      order_ref: orderRef,
+      channel: "formulario",
+      event: consentEvent,
+      purposes: ORDER_CONSENT_PURPOSES,
+      consent_text_version: consent.textVersion,
+      consent_text: consentText,
+      terms_version: consent.termsVersion,
+      privacy_version: consent.privacyVersion,
+      accepted_at: now,
+    });
+    // 23505: reintento del mismo pedido, la evidencia ya existe
+    if (consentError && consentError.code !== "23505") {
+      console.error("Error saving consent evidence:", consentError);
+      throw new Error("Failed to save consent evidence");
+    }
+    const consentInserted = !consentError;
+    const dropConsent = async () => {
+      if (consentInserted) {
+        await supabase.from("order_consents").delete().eq("order_ref", orderRef).eq("event", consentEvent);
+      }
     };
 
     let { data: newCustomer, error: customerError } = await supabase
@@ -205,6 +259,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (customerError || !newCustomer) {
       console.error("Error creating customer:", customerError);
+      // Sin pedido no debe quedar una autorización suelta
+      await dropConsent();
       throw new Error("Failed to create customer record");
     }
     const customerId: string = newCustomer.id;
@@ -268,6 +324,7 @@ const handler = async (req: Request): Promise<Response> => {
       JSON.stringify({
         success: true,
         customerId,
+        requestType,
         promotions,
         message: acceptsPromotions
           ? "Cliente guardado con promoción generada"

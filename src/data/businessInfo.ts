@@ -40,8 +40,8 @@ export const SOCIAL_LINKS = {
 export const PAYMENT_METHODS = ["Efectivo", "Nequi", "Daviplata", "Bancolombia", "Bre-B"];
 
 /** Versiones vigentes de los documentos legales; se guardan con cada autorización y pedido */
-export const TERMS_VERSION = "2026-11-29";
-export const PRIVACY_VERSION = "2026-11-29";
-export const LEGAL_UPDATED_LABEL = "29 de noviembre de 2026";
+export const TERMS_VERSION = "2026-11-30";
+export const PRIVACY_VERSION = "2026-11-30";
+export const LEGAL_UPDATED_LABEL = "30 de noviembre de 2026";
 
 export const SELLER_LABEL = LEGAL_NAME ? `${LEGAL_NAME}${NIT ? ` (NIT ${NIT})` : ""}` : TRADE_NAME;

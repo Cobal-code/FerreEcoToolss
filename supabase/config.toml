@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.save-cod-customer]
 verify_jwt = false
+
+[functions.order-consent]
+verify_jwt = false

@@ -102,7 +102,7 @@ export const ImageZoom = ({ src, alt, className = "", onOpen }: ImageZoomProps) 
       {/* Pista en táctil */}
       {isTouch && (
         <div className="absolute bottom-4 left-4 bg-background/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow-lg text-xs text-foreground pointer-events-none">
-          Toca el botón 🔍 para zoom
+          Toca la foto para ampliarla
         </div>
       )}
     </div>

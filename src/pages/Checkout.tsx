@@ -6,7 +6,6 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 import { MessageCircle, Package, Check, ChevronsUpDown, Minus, Plus, Trash2, Truck, ExternalLink, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,25 +19,27 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { colombianDepartments } from "@/data/colombianLocations";
 import { products } from "@/data/products";
-import { buildOrderSummary, formatCOP, saveLastOrder, SHIPPING_NOTE, shippingLabelFor, shippingNoteFor, shortOrderCode } from "@/lib/order";
-import { isCodCity, PAYMENT_METHODS, PRIVACY_VERSION, TERMS_VERSION, WHATSAPP_NUMBER } from "@/data/businessInfo";
+import { buildOrderSummary, formatCOP, saveLastOrder, shippingNoteFor, shortOrderCode } from "@/lib/order";
+import { EMAIL, isCodCity, LEGAL_NAME, PAYMENT_METHODS, PRIVACY_VERSION, TERMS_VERSION, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from "@/data/businessInfo";
+import { ORDER_CONSENT_VERSION } from "@/lib/consent";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const ADDI_TERMS_URL = "https://co.addi.com/tyc-0-interes";
 
 const formSchema = z.object({
-  fullName: z.string().trim().min(3, { message: "El nombre debe tener al menos 3 caracteres" }).max(100),
+  fullName: z.string().trim().min(3, { message: "Escribe tu nombre (al menos 3 caracteres)" }).max(100),
   phone: z
     .string()
     .trim()
     .refine((v) => v.replace(/\D/g, "").length === 10, { message: "Escribe un celular de 10 dígitos" }),
-  address: z.string().trim().min(10, { message: "La dirección debe tener al menos 10 caracteres" }).max(200),
+  address: z.string().trim().min(10, { message: "Escribe la dirección completa (al menos 10 caracteres)" }).max(200),
   department: z.string().min(1, { message: "Selecciona un departamento" }),
   city: z.string().min(1, { message: "Selecciona una ciudad" }),
   notes: z.string().max(500).optional(),
-  // Autorización obligatoria para gestionar el pedido (Ley 1581 de 2012): la marca la persona
-  dataConsent: z.boolean().refine((v) => v, { message: "Necesitamos tu autorización para gestionar el pedido" }),
-  // Publicidad: opcional, desmarcada por defecto y separada de la anterior
-  acceptsPromotions: z.boolean(),
+  // Única casilla obligatoria: términos + datos para gestionar el pedido. Nunca se marca sola.
+  consent: z.boolean().refine((v) => v, {
+    message: "Para continuar, marca esta casilla. La necesitamos para gestionar y entregar tu pedido.",
+  }),
   // Campo trampa contra envíos automatizados: debe quedar vacío
   website: z.string().max(0).optional(),
 });
@@ -56,17 +57,26 @@ const newOrderRef = (): string => {
 };
 
 const linkClass = "font-medium text-primary underline underline-offset-2";
+const comboClass =
+  "w-full justify-between h-10 border border-input bg-background px-3.5 font-normal text-foreground shadow-sm hover:bg-background hover:text-foreground hover:border-primary/40 hover:shadow-sm";
+
+/** Enlace a un documento legal: se abre en otra pestaña para no perder el carrito ni lo escrito */
+const DocLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
+  <Link to={to} target="_blank" rel="noopener" className={linkClass}>
+    {children}
+    <span className="sr-only"> (se abre en otra pestaña)</span>
+  </Link>
+);
 
 const Checkout = () => {
+  usePageMeta({ title: "Finalizar pedido | FerreEcoTools", path: "/checkout" });
   const { cart, clearCart, updateQuantity, removeFromCart } = useCart();
   const navigate = useNavigate();
-  const [showCODDialog, setShowCODDialog] = useState(false);
   const [availableCities, setAvailableCities] = useState<string[]>([]);
   const [departmentOpen, setDepartmentOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [termsError, setTermsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOpeningWhatsApp, setIsOpeningWhatsApp] = useState(false);
   // Identificador del pedido: el mismo en los reintentos, para que el servidor no lo duplique
   const orderRef = useRef(newOrderRef());
 
@@ -74,20 +84,14 @@ const Checkout = () => {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      fullName: "",
-      phone: "",
-      address: "",
-      department: "",
-      city: "",
-      notes: "",
-      dataConsent: false,
-      acceptsPromotions: false,
-      website: "",
-    },
+    defaultValues: { fullName: "", phone: "", address: "", department: "", city: "", notes: "", consent: false, website: "" },
   });
 
   const selectedDepartment = form.watch("department");
+  const city = form.watch("city");
+  const destinationKnown = Boolean(city);
+  const codCity = destinationKnown && isCodCity(city);
+  const requestType: "pedido" | "cotizacion" = !destinationKnown || codCity ? "pedido" : "cotizacion";
 
   useEffect(() => {
     if (selectedDepartment) {
@@ -99,59 +103,29 @@ const Checkout = () => {
     }
   }, [selectedDepartment, form]);
 
-  const requireTerms = () => {
-    if (termsAccepted) return true;
-    setTermsError(true);
-    document.getElementById("terms-acceptance")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    return false;
+  const buildCustomer = (values: FormValues) => ({
+    fullName: values.fullName.trim(),
+    phone: `+57${values.phone.replace(/\D/g, "")}`,
+    address: values.address.trim(),
+    city: `${values.city}, ${values.department}`,
+    notes: values.notes?.trim() || undefined,
+  });
+
+  const consentPayload = {
+    accepted: true as const,
+    textVersion: ORDER_CONSENT_VERSION,
+    termsVersion: TERMS_VERSION,
+    privacyVersion: PRIVACY_VERSION,
   };
 
-  const handleWhatsAppCheckout = () => {
-    if (!requireTerms()) return;
-    let message = "Hola FerreEcoTools, quiero hacer este pedido:\n\n";
-    message += "*PRODUCTOS*\n";
-    summary.lines.forEach((line) => {
-      message += `• ${line.name}\n  Cantidad: ${line.quantity} × ${formatCOP(line.unitPrice)} = ${formatCOP(line.lineTotal)}\n`;
-    });
-    message += `\n*RESUMEN*\nProductos: ${formatCOP(summary.subtotal)}\n`;
-    if (summary.savings > 0) message += `Ahorro en ofertas (incluido): ${formatCOP(summary.savings)}\n`;
-    message += "Transporte: gratis si es en Villavicencio; si es envío nacional, confírmenme el valor de la transportadora\n";
-    message += `*Total productos: ${formatCOP(summary.subtotal)}*\n\n`;
-    message += `Acepto los Términos y Condiciones (versión ${TERMS_VERSION}) y conozco la Política de Datos (versión ${PRIVACY_VERSION}).`;
-
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-    toast({
-      title: "Abriendo WhatsApp",
-      description: "Envía el mensaje para que confirmemos el transporte y el total de tu pedido.",
-    });
-  };
-
-  const openCODDialog = () => {
-    if (!requireTerms()) return;
-    setShowCODDialog(true);
-  };
-
-  const handleCODSubmit = async (values: FormValues) => {
+  // Ruta principal: los datos solo se envían al confirmar con la casilla marcada (validado arriba)
+  const handleConfirm = async (values: FormValues) => {
     if (isSubmitting) return;
     if (values.website) return; // envío automatizado: se ignora en silencio
     setIsSubmitting(true);
 
-    const phoneDigits = values.phone.replace(/\D/g, "");
-    const customer = {
-      fullName: values.fullName.trim(),
-      phone: `+57${phoneDigits}`,
-      address: values.address.trim(),
-      city: `${values.city}, ${values.department}`,
-      notes: values.notes?.trim() || undefined,
-    };
-    const consent = {
-      dataTreatment: true,
-      termsAccepted: true,
-      marketing: values.acceptsPromotions,
-      privacyVersion: PRIVACY_VERSION,
-      termsVersion: TERMS_VERSION,
-      source: "checkout_contra_entrega",
-    };
+    const customer = buildCustomer(values);
+    const type = isCodCity(values.city) ? "pedido" : "cotizacion";
     const cartWithCategory = cart.map((item) => ({
       id: item.id,
       name: item.name,
@@ -159,28 +133,16 @@ const Checkout = () => {
       quantity: item.quantity,
       category: products.find((p) => p.id === item.id)?.category || "General",
     }));
-    const cartIds = cart.map((item) => item.id);
-    const cartCategories = cartWithCategory.map((item) => item.category);
-    const relatedProducts = products
-      .filter((p) => cartCategories.includes(p.category) && !cartIds.includes(p.id))
-      .slice(0, 3)
-      .map((p) => ({ id: p.id, name: p.name, category: p.category }));
 
     try {
-      // 1. Registrar el pedido y la autorización (idempotente por orderRef)
+      // 1. Registrar el pedido y la evidencia de la autorización (idempotente por orderRef)
       const saved = await supabase.functions.invoke("save-cod-customer", {
         body: {
           orderRef: orderRef.current,
-          customerData: {
-            fullName: customer.fullName,
-            phone: customer.phone,
-            address: customer.address,
-            city: customer.city,
-            acceptsPromotions: values.acceptsPromotions,
-          },
-          consent,
+          customerData: { fullName: customer.fullName, phone: customer.phone, address: customer.address, city: customer.city },
+          consent: { ...consentPayload, source: type === "pedido" ? "checkout_pedido" : "checkout_cotizacion" },
           cart: cartWithCategory,
-          relatedProducts,
+          relatedProducts: [],
         },
       });
       if (saved.error || saved.data?.success === false) throw saved.error ?? new Error(saved.data?.error);
@@ -199,21 +161,21 @@ const Checkout = () => {
       saveLastOrder({
         orderRef: orderRef.current,
         createdAt: new Date().toISOString(),
-        channel: "contra_entrega",
+        channel: "formulario",
+        requestType: type,
         customer,
         summary,
         termsVersion: TERMS_VERSION,
         privacyVersion: PRIVACY_VERSION,
-        marketingOptIn: values.acceptsPromotions,
+        consentTextVersion: ORDER_CONSENT_VERSION,
       });
       clearCart();
-      setShowCODDialog(false);
       navigate("/confirmacion");
     } catch (error) {
       console.error("Error al registrar el pedido:", error);
       toast({
-        title: "No pudimos enviar tu pedido",
-        description: "Revisa tu conexión e inténtalo de nuevo, o envíalo por WhatsApp. Tu carrito sigue guardado.",
+        title: type === "pedido" ? "No pudimos registrar tu pedido" : "No pudimos registrar tu solicitud",
+        description: "No se confirmó nada. Tus datos y tu carrito siguen aquí: inténtalo de nuevo o usa WhatsApp.",
         variant: "destructive",
       });
     } finally {
@@ -221,215 +183,85 @@ const Checkout = () => {
     }
   };
 
+  // Ruta WhatsApp: misma casilla y mismos datos. Se registra la evidencia (sin datos personales) y
+  // se abre el borrador; el mensaje solo se envía si la persona lo decide en WhatsApp.
+  const handleWhatsApp = async (values: FormValues) => {
+    if (isOpeningWhatsApp) return;
+    if (values.website) return;
+    setIsOpeningWhatsApp(true);
+    // Se abre la pestaña dentro del clic para que el navegador no la bloquee
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
+
+    const customer = buildCustomer(values);
+    const type = isCodCity(values.city) ? "pedido" : "cotizacion";
+    const code = shortOrderCode(orderRef.current);
+    let message = `Hola FerreEcoTools, ${type === "pedido" ? "quiero hacer este pedido" : "quiero cotizar el envío de este pedido"} (ref. ${code}):\n\n`;
+    message += "*PRODUCTOS*\n";
+    summary.lines.forEach((line) => {
+      message += `• ${line.name}\n  ${line.quantity} × ${formatCOP(line.unitPrice)} = ${formatCOP(line.lineTotal)}\n`;
+    });
+    message += `\nProductos: ${formatCOP(summary.subtotal)}\n`;
+    if (summary.savings > 0) message += `Ahorro en ofertas (incluido): ${formatCOP(summary.savings)}\n`;
+    message += type === "pedido" ? "Envío: gratis (Villavicencio), pago contra entrega\n" : "Envío: por cotizar con la transportadora\n";
+    message += `\n*ENTREGA*\n${customer.fullName}\n${customer.phone}\n${customer.address}, ${customer.city}\n`;
+    if (customer.notes) message += `Notas: ${customer.notes}\n`;
+    message += `\nAcepté los Términos (versión ${TERMS_VERSION}) y autoricé el tratamiento de mis datos para gestionar este pedido (versión ${ORDER_CONSENT_VERSION}).`;
+
+    try {
+      const res = await supabase.functions.invoke("order-consent", {
+        body: { action: "whatsapp_draft", orderRef: orderRef.current, consent: consentPayload, website: values.website || "" },
+      });
+      if (res.error || res.data?.success === false) throw res.error ?? new Error(res.data?.error);
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+      toast({
+        title: "Abrimos WhatsApp con tu pedido",
+        description: "Revisa el mensaje y envíalo desde WhatsApp. El pedido queda en firme cuando te confirmemos por ese medio.",
+      });
+    } catch (error) {
+      console.error("Error al registrar la autorización:", error);
+      tab?.close();
+      toast({
+        title: "No pudimos abrir el pedido por WhatsApp",
+        description: `Inténtalo de nuevo o escríbenos al ${WHATSAPP_DISPLAY}. Tus datos siguen aquí.`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsOpeningWhatsApp(false);
+    }
+  };
+
   if (cart.length === 0) {
     return <Navigate to="/carrito" replace />;
   }
 
+  const busy = isSubmitting || isOpeningWhatsApp;
+  const consentError = form.formState.errors.consent;
+
   return (
     <div className="min-h-screen py-8 md:py-12 bg-muted/30">
       <div className="container mx-auto px-4">
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2 text-center">Revisa y envía tu pedido</h1>
-        <p className="text-center text-muted-foreground mb-6 md:mb-8">
-          Pago contra entrega en Villavicencio y envíos a toda Colombia. Confirmamos el transporte y el total antes de despachar.
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2 text-center">Finaliza tu pedido</h1>
+        <p className="text-center text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto">
+          Sin crear cuenta. En Villavicencio el envío es gratis y pagas al recibir; para el resto del país te enviamos la
+          cotización del envío antes de despachar.
         </p>
 
-        <div className="grid grid-cols-1 gap-6 max-w-xl mx-auto">
-          <Card className="rounded-2xl">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-xl">Resumen del pedido</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-4" aria-label="Productos del pedido">
-                {summary.lines.map((line) => {
-                  const item = cart.find((c) => c.id === line.id)!;
-                  return (
-                    <li key={line.id} className="text-sm">
-                      <div className="flex justify-between gap-4">
-                        <span className="min-w-0 font-medium">{line.name}</span>
-                        <span className="shrink-0 font-semibold tabular-nums">{formatCOP(line.lineTotal)}</span>
-                      </div>
-                      <div className="mt-2 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-1 rounded-full border border-border bg-background p-0.5">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-9 w-9 rounded-full"
-                            aria-label={`Disminuir cantidad de ${line.name}`}
-                            disabled={line.quantity <= 1}
-                            onClick={() => updateQuantity(line.id, line.quantity - 1)}
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </Button>
-                          <span className="w-8 text-center tabular-nums" aria-live="polite">
-                            {line.quantity}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-9 w-9 rounded-full"
-                            aria-label={`Aumentar cantidad de ${line.name}`}
-                            disabled={line.quantity >= item.stock}
-                            onClick={() => updateQuantity(line.id, line.quantity + 1)}
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                        <span className="text-xs text-muted-foreground tabular-nums">{formatCOP(line.unitPrice)} c/u</span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-9 text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFromCart(line.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          Quitar
-                        </Button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <Separator />
-
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Productos ({summary.itemCount})</dt>
-                  <dd className="tabular-nums">{formatCOP(summary.subtotal)}</dd>
-                </div>
-                {summary.savings > 0 && (
-                  <div className="flex justify-between text-green-700 dark:text-green-400">
-                    <dt>Ahorro en ofertas (incluido)</dt>
-                    <dd className="tabular-nums">−{formatCOP(summary.savings)}</dd>
-                  </div>
-                )}
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">Transporte</dt>
-                  <dd className="text-right font-medium">Gratis en Villavicencio · nacional según transportadora</dd>
-                </div>
-              </dl>
-
-              <Separator />
-
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold text-base">Total productos</span>
-                <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
-                  {formatCOP(summary.subtotal)}
-                </span>
-              </div>
-
-              <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-3 text-xs text-muted-foreground leading-relaxed">
-                <Truck className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-                <p>
-                  {SHIPPING_NOTE} Medios de pago: {PAYMENT_METHODS.join(", ")} (efectivo solo en
-                  Villavicencio).
-                </p>
-              </div>
-
-              <div
-                id="terms-acceptance"
-                className={cn(
-                  "flex items-start gap-3 rounded-xl border p-3",
-                  termsError ? "border-destructive bg-destructive/5" : "border-border",
-                )}
-              >
-                <Checkbox
-                  id="accept-terms"
-                  checked={termsAccepted}
-                  aria-describedby={termsError ? "terms-error" : undefined}
-                  onCheckedChange={(v) => {
-                    setTermsAccepted(v === true);
-                    if (v === true) setTermsError(false);
-                  }}
-                  className="mt-0.5"
-                />
-                <div className="text-sm leading-snug">
-                  <label htmlFor="accept-terms" className="cursor-pointer">
-                    He revisado el pedido y acepto los{" "}
-                  </label>
-                  <Link to="/terminos" target="_blank" className={linkClass}>
-                    Términos y Condiciones
-                  </Link>{" "}
-                  y la{" "}
-                  <Link to="/devoluciones" target="_blank" className={linkClass}>
-                    Política de Retracto, Devoluciones y Garantía
-                  </Link>
-                  .
-                  {termsError && (
-                    <p id="terms-error" className="mt-1 text-destructive font-medium">
-                      Debes aceptar los términos para continuar.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-3 pt-1">
-                <Button type="button" size="lg" className="w-full" onClick={openCODDialog}>
-                  <Package className="h-5 w-5" />
-                  Enviar pedido
-                </Button>
-
-                <Button
-                  type="button"
-                  size="lg"
-                  className="w-full bg-[#25D366] hover:bg-[#1FBE5B] text-[#0B2E17] shadow-sm hover:translate-y-0"
-                  onClick={handleWhatsAppCheckout}
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  Enviar pedido por WhatsApp
-                </Button>
-              </div>
-
-              <p className="text-xs text-muted-foreground text-center">
-                Tus datos se tratan según la{" "}
-                <Link to="/privacidad" target="_blank" className={linkClass}>
-                  Política de Tratamiento de Datos
-                </Link>
-                .
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Addi: aún no está integrado como medio de pago */}
-          <Card className="rounded-2xl">
-            <CardContent className="pt-6 space-y-2 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">Pago en cuotas con Addi</p>
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                  Próximamente
-                </span>
-              </div>
-              <p className="text-muted-foreground leading-relaxed">
-                Todavía no recibimos pagos con Addi en la tienda en línea. Cuando esté disponible, la aprobación, el número
-                de cuotas, los intereses y los posibles cargos dependerán de la evaluación y las condiciones de Addi.
-              </p>
-              <a
-                href={ADDI_TERMS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(linkClass, "inline-flex items-center gap-1")}
-              >
-                Ver términos y condiciones de Addi
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Dialog open={showCODDialog} onOpenChange={(open) => !isSubmitting && setShowCODDialog(open)}>
-          <DialogContent className="w-[calc(100%-2rem)] rounded-2xl sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Datos de entrega</DialogTitle>
-              <DialogDescription>
-                Te contactaremos para confirmar el transporte, el medio de pago y el total antes de despachar.
-              </DialogDescription>
-            </DialogHeader>
-
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleCODSubmit)} className="space-y-4" noValidate>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(handleConfirm)}
+            noValidate
+            className="mx-auto grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start"
+          >
+            {/* 1. Datos de entrega */}
+            <Card className="rounded-2xl">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-xl">1. Datos de entrega</CardTitle>
+                <p className="text-sm text-muted-foreground">Solo lo necesario para entregarte el pedido.</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <FormField
                   control={form.control}
                   name="fullName"
@@ -470,6 +302,117 @@ const Checkout = () => {
                   )}
                 />
 
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="department"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Departamento</FormLabel>
+                        <Popover modal open={departmentOpen} onOpenChange={setDepartmentOpen}>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button variant="outline" role="combobox" className={cn(comboClass, !field.value && "text-muted-foreground")}>
+                                <span className="truncate">{field.value || "Selecciona"}</span>
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className="w-[var(--radix-popover-trigger-width)] min-w-[14rem] p-0 z-50"
+                            align="start"
+                            onWheel={(e) => e.stopPropagation()}
+                            onTouchMove={(e) => e.stopPropagation()}
+                          >
+                            <Command>
+                              <CommandInput placeholder="Buscar departamento..." />
+                              <CommandList className="max-h-[40vh] overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+                                <CommandEmpty>No se encontró el departamento.</CommandEmpty>
+                                <CommandGroup>
+                                  {colombianDepartments.map((dept) => (
+                                    <CommandItem
+                                      key={dept.name}
+                                      value={dept.name}
+                                      onSelect={() => {
+                                        form.setValue("department", dept.name, { shouldValidate: true });
+                                        setDepartmentOpen(false);
+                                      }}
+                                    >
+                                      <Check className={cn("mr-2 h-4 w-4", field.value === dept.name ? "opacity-100" : "opacity-0")} />
+                                      {dept.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Ciudad</FormLabel>
+                        <Popover modal open={cityOpen} onOpenChange={setCityOpen}>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                disabled={!selectedDepartment}
+                                className={cn(
+                                  comboClass,
+                                  !field.value && "text-muted-foreground",
+                                  !selectedDepartment && "opacity-50 cursor-not-allowed",
+                                )}
+                              >
+                                <span className="truncate">
+                                  {field.value || (selectedDepartment ? "Selecciona" : "Primero el departamento")}
+                                </span>
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className="w-[var(--radix-popover-trigger-width)] min-w-[14rem] p-0 z-50"
+                            align="start"
+                            onWheel={(e) => e.stopPropagation()}
+                            onTouchMove={(e) => e.stopPropagation()}
+                          >
+                            <Command>
+                              <CommandInput placeholder="Buscar ciudad..." />
+                              <CommandList className="max-h-[40vh] overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
+                                <CommandEmpty>No se encontró la ciudad.</CommandEmpty>
+                                <CommandGroup>
+                                  {availableCities.map((c) => (
+                                    <CommandItem
+                                      key={c}
+                                      value={c}
+                                      onSelect={() => {
+                                        form.setValue("city", c, { shouldValidate: true });
+                                        setCityOpen(false);
+                                      }}
+                                    >
+                                      <Check className={cn("mr-2 h-4 w-4", field.value === c ? "opacity-100" : "opacity-0")} />
+                                      {c}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="address"
@@ -477,122 +420,8 @@ const Checkout = () => {
                     <FormItem>
                       <FormLabel>Dirección de entrega</FormLabel>
                       <FormControl>
-                        <Input autoComplete="street-address" placeholder="Calle 123 #45-67, Apto 101" {...field} />
+                        <Input autoComplete="street-address" placeholder="Calle 123 #45-67, barrio, apto" {...field} />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="department"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Departamento</FormLabel>
-                      <Popover modal open={departmentOpen} onOpenChange={setDepartmentOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              className={cn(
-                                "w-full justify-between h-10 border border-input bg-background px-3.5 font-normal text-foreground shadow-sm hover:bg-background hover:text-foreground hover:border-primary/40 hover:shadow-sm",
-                                !field.value && "text-muted-foreground",
-                              )}
-                            >
-                              {field.value || "Selecciona un departamento"}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-[var(--radix-popover-trigger-width)] p-0 z-50"
-                          align="start"
-                          onWheel={(e) => e.stopPropagation()}
-                          onTouchMove={(e) => e.stopPropagation()}
-                        >
-                          <Command>
-                            <CommandInput placeholder="Buscar departamento..." />
-                            <CommandList className="max-h-[40vh] overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
-                              <CommandEmpty>No se encontró el departamento.</CommandEmpty>
-                              <CommandGroup>
-                                {colombianDepartments.map((dept) => (
-                                  <CommandItem
-                                    key={dept.name}
-                                    value={dept.name}
-                                    onSelect={() => {
-                                      form.setValue("department", dept.name, { shouldValidate: true });
-                                      setDepartmentOpen(false);
-                                    }}
-                                  >
-                                    <Check className={cn("mr-2 h-4 w-4", field.value === dept.name ? "opacity-100" : "opacity-0")} />
-                                    {dept.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="city"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Ciudad</FormLabel>
-                      <Popover modal open={cityOpen} onOpenChange={setCityOpen}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              disabled={!selectedDepartment}
-                              className={cn(
-                                "w-full justify-between h-10 border border-input bg-background px-3.5 font-normal text-foreground shadow-sm hover:bg-background hover:text-foreground hover:border-primary/40 hover:shadow-sm",
-                                !field.value && "text-muted-foreground",
-                                !selectedDepartment && "opacity-50 cursor-not-allowed",
-                              )}
-                            >
-                              {field.value || (selectedDepartment ? "Selecciona una ciudad" : "Primero selecciona un departamento")}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent
-                          className="w-[var(--radix-popover-trigger-width)] p-0 z-50"
-                          align="start"
-                          onWheel={(e) => e.stopPropagation()}
-                          onTouchMove={(e) => e.stopPropagation()}
-                        >
-                          <Command>
-                            <CommandInput placeholder="Buscar ciudad..." />
-                            <CommandList className="max-h-[40vh] overscroll-contain [-webkit-overflow-scrolling:touch] [touch-action:pan-y]">
-                              <CommandEmpty>No se encontró la ciudad.</CommandEmpty>
-                              <CommandGroup>
-                                {availableCities.map((city) => (
-                                  <CommandItem
-                                    key={city}
-                                    value={city}
-                                    onSelect={() => {
-                                      form.setValue("city", city, { shouldValidate: true });
-                                      setCityOpen(false);
-                                    }}
-                                  >
-                                    <Check className={cn("mr-2 h-4 w-4", field.value === city ? "opacity-100" : "opacity-0")} />
-                                    {city}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                      </Popover>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -603,9 +432,9 @@ const Checkout = () => {
                   name="notes"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Notas adicionales (opcional)</FormLabel>
+                      <FormLabel>Indicaciones para la entrega (opcional)</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Instrucciones de entrega, referencias, etc." {...field} />
+                        <Textarea rows={2} placeholder="Punto de referencia, horario, etc." {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -619,81 +448,208 @@ const Checkout = () => {
                     <input tabIndex={-1} autoComplete="off" {...form.register("website")} />
                   </label>
                 </div>
+              </CardContent>
+            </Card>
 
-                <div className="rounded-xl border border-border/70 bg-muted/50 p-4 space-y-1.5 text-sm">
-                  <div className="flex justify-between">
-                    <span>Productos ({summary.itemCount})</span>
-                    <span className="font-semibold tabular-nums">{formatCOP(summary.subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Transporte</span>
-                    <span className="font-medium">{form.watch("city") ? shippingLabelFor(isCodCity(form.watch("city"))) : shippingLabelFor()}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground pt-1" aria-live="polite">
-                    {form.watch("city")
-                      ? shippingNoteFor(isCodCity(form.watch("city")))
-                      : "Elige tu ciudad para ver cómo se paga y se entrega tu pedido."}
-                  </p>
-                </div>
+            {/* 2. Resumen y confirmación */}
+            <div className="space-y-6 lg:sticky lg:top-28">
+              <Card className="rounded-2xl">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-xl">2. Revisa y confirma</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-4" aria-label="Productos del pedido">
+                    {summary.lines.map((line) => {
+                      const item = cart.find((c) => c.id === line.id)!;
+                      return (
+                        <li key={line.id} className="text-sm">
+                          <div className="flex justify-between gap-4">
+                            <span className="min-w-0 font-medium">{line.name}</span>
+                            <span className="shrink-0 font-semibold tabular-nums">{formatCOP(line.lineTotal)}</span>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1 rounded-full border border-border bg-background p-0.5">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-9 w-9 rounded-full"
+                                aria-label={`Disminuir cantidad de ${line.name}`}
+                                disabled={line.quantity <= 1}
+                                onClick={() => updateQuantity(line.id, line.quantity - 1)}
+                              >
+                                <Minus className="h-3.5 w-3.5" />
+                              </Button>
+                              <span className="w-8 text-center tabular-nums" aria-live="polite">
+                                {line.quantity}
+                              </span>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-9 w-9 rounded-full"
+                                aria-label={`Aumentar cantidad de ${line.name}`}
+                                disabled={line.quantity >= item.stock}
+                                onClick={() => updateQuantity(line.id, line.quantity + 1)}
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                            <span className="text-xs text-muted-foreground tabular-nums">{formatCOP(line.unitPrice)} c/u</span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-9 px-2 text-muted-foreground hover:text-destructive"
+                              onClick={() => removeFromCart(line.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Quitar
+                            </Button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
 
-                <FormField
-                  control={form.control}
-                  name="dataConsent"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start gap-3 space-y-0 rounded-xl border border-border p-3">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} className="mt-0.5" />
-                      </FormControl>
-                      <div className="space-y-1">
-                        <FormLabel className="text-sm font-normal leading-snug cursor-pointer">
-                          Autorizo a FerreEcoTools a tratar mis datos (nombre, celular y dirección) para gestionar este
-                          pedido, su entrega, garantías y reclamos, según la{" "}
-                          <Link to="/privacidad" target="_blank" className={linkClass}>
-                            Política de Tratamiento de Datos
-                          </Link>
-                          . <span className="text-muted-foreground">(Obligatorio)</span>
-                        </FormLabel>
-                        <FormMessage />
+                  <Separator />
+
+                  <dl className="space-y-2 text-sm" aria-live="polite">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Productos ({summary.itemCount})</dt>
+                      <dd className="tabular-nums">{formatCOP(summary.subtotal)}</dd>
+                    </div>
+                    {summary.savings > 0 && (
+                      <div className="flex justify-between text-green-700 dark:text-green-400">
+                        <dt>Ahorro en ofertas (incluido)</dt>
+                        <dd className="tabular-nums">−{formatCOP(summary.savings)}</dd>
                       </div>
-                    </FormItem>
-                  )}
-                />
+                    )}
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">Envío</dt>
+                      <dd className="text-right font-medium">
+                        {!destinationKnown ? "Elige la ciudad" : codCity ? "Gratis" : "Por cotizar con la transportadora"}
+                      </dd>
+                    </div>
+                  </dl>
 
-                <FormField
-                  control={form.control}
-                  name="acceptsPromotions"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start gap-3 space-y-0 rounded-xl border border-border p-3">
-                      <FormControl>
-                        <Checkbox checked={field.value} onCheckedChange={(v) => field.onChange(v === true)} className="mt-0.5" />
-                      </FormControl>
-                      <FormLabel className="text-sm font-normal leading-snug cursor-pointer">
-                        Quiero recibir ofertas y beneficios por WhatsApp relacionados con mis compras.{" "}
-                        <span className="text-muted-foreground">
-                          (Opcional. Puedes comprar sin marcarla y retirarte cuando quieras respondiendo “NO”.)
-                        </span>
-                      </FormLabel>
-                    </FormItem>
-                  )}
-                />
+                  <Separator />
 
-                <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Enviando pedido…
-                    </>
-                  ) : (
-                    "Enviar pedido"
-                  )}
-                </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Referencia del pedido: {shortOrderCode(orderRef.current)}
-                </p>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold text-base">
+                      {codCity ? "Total a pagar al recibir" : destinationKnown ? "Total productos (sin envío)" : "Total productos"}
+                    </span>
+                    <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatCOP(summary.subtotal)}</span>
+                  </div>
+
+                  <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-3 text-xs text-muted-foreground leading-relaxed">
+                    <Truck className="h-4 w-4 shrink-0 text-primary mt-0.5" aria-hidden="true" />
+                    <p>
+                      {destinationKnown
+                        ? shippingNoteFor(codCity)
+                        : "Elige tu ciudad para ver el envío y la forma de pago."}{" "}
+                      Medios de pago: {PAYMENT_METHODS.join(", ")} (efectivo solo en Villavicencio).
+                    </p>
+                  </div>
+
+                  {/* Única casilla obligatoria, justo antes del botón final */}
+                  <FormField
+                    control={form.control}
+                    name="consent"
+                    render={({ field }) => (
+                      <FormItem
+                        className={cn(
+                          "rounded-xl border p-3 space-y-0",
+                          consentError ? "border-destructive bg-destructive/5" : "border-border",
+                        )}
+                      >
+                        <div className="flex items-start gap-3">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={(v) => field.onChange(v === true)}
+                              onBlur={field.onBlur}
+                              ref={field.ref}
+                              className="mt-0.5 h-5 w-5"
+                            />
+                          </FormControl>
+                          <FormLabel className="text-sm font-normal leading-snug cursor-pointer text-foreground">
+                            Acepto los <DocLink to="/terminos">Términos y Condiciones</DocLink> y autorizo a{" "}
+                            {LEGAL_NAME ?? "FerreEcoTools"} (FerreEcoTools) a tratar mis datos personales para gestionar mi
+                            pedido, contactarme sobre él y realizar la entrega, conforme a la{" "}
+                            <DocLink to="/privacidad">Política de Tratamiento de Datos</DocLink>.
+                          </FormLabel>
+                        </div>
+                        <FormMessage className="mt-2 pl-8" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="space-y-3">
+                    <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          Enviando…
+                        </>
+                      ) : (
+                        <>
+                          <Package className="h-5 w-5" />
+                          {requestType === "pedido" ? "Confirmar pedido" : "Solicitar cotización de envío"}
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="outline"
+                      className="w-full border-[#1A9E4B] text-[#14753A] hover:bg-[#1A9E4B]/10 hover:text-[#14753A] dark:text-[#4ADE80] dark:hover:text-[#4ADE80]"
+                      disabled={busy}
+                      onClick={form.handleSubmit(handleWhatsApp)}
+                    >
+                      {isOpeningWhatsApp ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
+                      Enviar por WhatsApp en su lugar
+                    </Button>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {requestType === "pedido"
+                        ? "Al confirmar registramos tu pedido y te escribimos por WhatsApp para coordinar la entrega."
+                        : "Es una solicitud: no es una compra definitiva hasta que aceptes el valor del envío que te enviaremos."}{" "}
+                      Referencia: {shortOrderCode(orderRef.current)}.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-border pt-3 text-xs text-muted-foreground leading-relaxed space-y-1.5">
+                    <p>
+                      Consulta también la <DocLink to="/devoluciones">Política de Retracto, Devoluciones y Garantía</DocLink>.
+                    </p>
+                    <p>
+                      Puedes conocer, actualizar, rectificar o suprimir tus datos y revocar la autorización escribiendo a{" "}
+                      {EMAIL} o al WhatsApp {WHATSAPP_DISPLAY}. <DocLink to="/privacidad#derechos">Tus derechos como titular</DocLink>.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Addi: aún no está integrado como medio de pago */}
+              <Card className="rounded-2xl">
+                <CardContent className="pt-6 space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-semibold">Pago en cuotas con Addi</p>
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">Próximamente</span>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Todavía no recibimos pagos con Addi en la tienda en línea. Cuando esté disponible, la aprobación, las
+                    cuotas, los intereses y los cargos dependerán de la evaluación y las condiciones de Addi.
+                  </p>
+                  <a href={ADDI_TERMS_URL} target="_blank" rel="noopener noreferrer" className={cn(linkClass, "inline-flex items-center gap-1")}>
+                    Ver términos y condiciones de Addi
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </CardContent>
+              </Card>
+            </div>
+          </form>
+        </Form>
       </div>
     </div>
   );

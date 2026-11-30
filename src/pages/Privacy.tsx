@@ -76,7 +76,8 @@ const Privacy = () => {
                 publicarlas en la ficha del producto después de revisarlas.
               </li>
               <li>
-                <strong>Promociones por WhatsApp (opcional):</strong> solo si marcas la casilla correspondiente, usamos tu
+                <strong>Promociones por WhatsApp (opcional):</strong> solo si lo autorizas aparte, después de confirmar tu
+                pedido, con una casilla que aparece sin marcar. En ese caso usamos tu
                 teléfono y los productos comprados para enviarte ofertas o un beneficio relacionado con tu compra. Puedes
                 negarte sin que afecte tu compra.
               </li>
@@ -93,10 +94,12 @@ const Privacy = () => {
 
           <LegalSection id="autorizacion" title="3. Autorización">
             <p>
-              Antes de enviar un pedido o un mensaje te pedimos tu autorización para tratar los datos con las finalidades
-              descritas, mediante una casilla que debes marcar tú. La autorización para promociones es independiente,
-              aparece sin marcar y es opcional. Guardamos evidencia de cada autorización (fecha, finalidad y versión de esta
-              política) junto con el pedido.
+              Al confirmar un pedido (o al abrir WhatsApp con el pedido) marcas una única casilla con la que aceptas los
+              Términos y autorizas el tratamiento de tus datos solo para gestionar el pedido, contactarte sobre él y
+              realizar la entrega. Esa casilla no incluye publicidad. La autorización para promociones es independiente,
+              se ofrece después de confirmar, aparece sin marcar y es opcional. Guardamos evidencia de cada autorización
+              (fecha, pedido asociado, finalidades y versiones del texto aceptado, de los Términos y de esta política). No
+              registramos autorizaciones por visitar el sitio, llenar campos o abrir documentos.
             </p>
           </LegalSection>
 
