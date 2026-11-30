@@ -29,7 +29,7 @@ export const productCatalog: ServerProduct[] = [
   { id: 15, name: "COPAS 3/8\" mm Para Mecánico x21 Pcs, Pretul", price: 90000, category: "Herramientas Manuales", stock: 16 },
   { id: 16, name: "Copas + Kit Herramientas x83 pcs - 1/4\"-3/8\"", price: 100000, category: "Herramientas Manuales", stock: 10 },
   { id: 17, name: "Pistola de Calor 1500W - Truper", price: 140000, category: "Herramientas Eléctricas", stock: 24 },
-  { id: 18, name: "RototoMartillo Taladro Bosh - Doble Mandril", price: 280000, category: "Herramientas Eléctricas", stock: 120 },
+  { id: 18, name: "Rotomartillo Taladro Bosch Réplica - Doble Mandril", price: 280000, category: "Herramientas Eléctricas", stock: 120 },
   { id: 19, name: "Juego De Copas + Rache 1/4-3/8 x40pcs", price: 35000, category: "Herramientas Manuales", stock: 95 },
   { id: 20, name: "Taladro Inalámbrico TOTAL 20V – 2 Baterías + Kit de Accesorios", price: 350000, category: "Herramientas Eléctricas", stock: 85 },
   { id: 21, name: "PULIDORA 2000W 7\" INDUSTRIAL (TOTAL)", price: 385000, category: "Herramientas Eléctricas", stock: 65 },

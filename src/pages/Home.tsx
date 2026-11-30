@@ -33,7 +33,7 @@ const Home = () => {
 
   // Mensajes verificables: cada uno corresponde a una condición publicada en Términos o Devoluciones
   const features: { icon: LucideIcon; title: string; text: string; to?: string }[] = [
-    { icon: Truck, title: "Envíos a toda Colombia", text: "Despacho en 24 h; costo acordado antes de enviar" },
+    { icon: Truck, title: "Envío gratis en Villavicencio", text: "Resto del país: solo el costo de la transportadora" },
     { icon: Shield, title: "Garantía legal", text: "Respondemos como vendedor", to: "/devoluciones#garantia" },
     { icon: Banknote, title: "Contra entrega en Villavicencio", text: "Efectivo, Nequi, Daviplata, Bancolombia, Bre-B" },
     { icon: MapPin, title: "Tienda física", text: "Villavicencio, Meta", to: "/contacto" },

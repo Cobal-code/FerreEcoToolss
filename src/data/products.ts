@@ -689,9 +689,9 @@ Todo lo necesario para mecánica, mantenimiento y bricolaje en un solo estuche. 
   // ═══════════════════════════════════════════════════════════════════════════
   {
     id: 18,
-    name: "RototoMartillo Taladro Bosh - Doble Mandril",
+    name: "Rotomartillo Taladro Bosch Réplica - Doble Mandril",
     price: 280000,
-    shortDescription: "Taladro percutor Bosch de 800W con sistema SDS-plus, doble mandril, 3 brocas, 2 cinceles y maletín. Perfora y cincela en concreto, madera y metal.",
+    shortDescription: "Taladro percutor réplica Bosch de 800W con sistema SDS-plus, doble mandril, 3 brocas, 2 cinceles y maletín. Perfora y cincela en concreto, madera y metal.",
     category: "Herramientas Eléctricas",
     image: "/images/productos/bosh-1.jpg",
     images: [
@@ -700,16 +700,21 @@ Todo lo necesario para mecánica, mantenimiento y bricolaje en un solo estuche. 
       "/images/productos/bosh-4.jpg",
       "/images/productos/bosh-2.jpg",
     ],
-    description: `Para tus proyectos más exigentes. Este kit incluye el taladro percutor **Bosch GBH 2-26 DFR**, ideal para perforar y cincelar en concreto, mampostería, madera y metal.
+    description: `Para tus proyectos más exigentes. Este kit incluye un taladro percutor **réplica del Bosch GBH 2-26 DFR**, ideal para perforar y cincelar en concreto, mampostería, madera y metal.
 
 ## Contenido del kit
-- Taladro percutor Bosch **GBH 2-26 DFR (SDS-plus)**
+- Taladro percutor réplica Bosch **GBH 2-26 DFR (SDS-plus)**
 - Maletín rígido réplica Bosch
 - Mango auxiliar desmontable
 - Varilla de profundidad
 - **3 brocas** de diferentes tamaños
 - **2 cinceles**
 - Mandril de cambio rápido para brocas estándar
+
+## Especificaciones
+- **Artículo réplica:** no es un producto original Bosch
+- Sistema: SDS-plus con doble mandril
+- Potencia: 800W
 
 ## Características destacadas
 [[Motor 800W|Potencia sostenida para **trabajo pesado y continuo**.]]

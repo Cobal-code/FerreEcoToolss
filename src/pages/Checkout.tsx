@@ -20,7 +20,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { colombianDepartments } from "@/data/colombianLocations";
 import { products } from "@/data/products";
-import { buildOrderSummary, formatCOP, saveLastOrder, SHIPPING_NOTE, shippingNoteFor, shortOrderCode } from "@/lib/order";
+import { buildOrderSummary, formatCOP, saveLastOrder, SHIPPING_NOTE, shippingLabelFor, shippingNoteFor, shortOrderCode } from "@/lib/order";
 import { isCodCity, PAYMENT_METHODS, PRIVACY_VERSION, TERMS_VERSION, WHATSAPP_NUMBER } from "@/data/businessInfo";
 
 const ADDI_TERMS_URL = "https://co.addi.com/tyc-0-interes";
@@ -115,7 +115,7 @@ const Checkout = () => {
     });
     message += `\n*RESUMEN*\nProductos: ${formatCOP(summary.subtotal)}\n`;
     if (summary.savings > 0) message += `Ahorro en ofertas (incluido): ${formatCOP(summary.savings)}\n`;
-    message += "Transporte: por cotizar (confírmenme valor y plazo antes de despachar)\n";
+    message += "Transporte: gratis si es en Villavicencio; si es envío nacional, confírmenme el valor de la transportadora\n";
     message += `*Total productos: ${formatCOP(summary.subtotal)}*\n\n`;
     message += `Acepto los Términos y Condiciones (versión ${TERMS_VERSION}) y conozco la Política de Datos (versión ${PRIVACY_VERSION}).`;
 
@@ -308,7 +308,7 @@ const Checkout = () => {
                 )}
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted-foreground">Transporte</dt>
-                  <dd className="text-right font-medium">Por cotizar antes del despacho</dd>
+                  <dd className="text-right font-medium">Gratis en Villavicencio · nacional según transportadora</dd>
                 </div>
               </dl>
 
@@ -324,7 +324,7 @@ const Checkout = () => {
               <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-3 text-xs text-muted-foreground leading-relaxed">
                 <Truck className="h-4 w-4 shrink-0 text-primary mt-0.5" />
                 <p>
-                  <strong className="text-foreground">Total final = productos + transporte.</strong> {SHIPPING_NOTE} Medios de pago: {PAYMENT_METHODS.join(", ")} (efectivo solo en
+                  {SHIPPING_NOTE} Medios de pago: {PAYMENT_METHODS.join(", ")} (efectivo solo en
                   Villavicencio).
                 </p>
               </div>
@@ -627,7 +627,7 @@ const Checkout = () => {
                   </div>
                   <div className="flex justify-between">
                     <span>Transporte</span>
-                    <span className="font-medium">Por cotizar</span>
+                    <span className="font-medium">{form.watch("city") ? shippingLabelFor(isCodCity(form.watch("city"))) : shippingLabelFor()}</span>
                   </div>
                   <p className="text-xs text-muted-foreground pt-1" aria-live="polite">
                     {form.watch("city")

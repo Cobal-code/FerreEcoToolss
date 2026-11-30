@@ -104,12 +104,12 @@ const Terms = () => {
                 operan en Colombia.
               </li>
               <li>
-                <strong>Villavicencio:</strong> entrega en un plazo de 24 horas, con pago contra entrega. Antes de la entrega
-                te confirmamos el total.
+                <strong>Villavicencio:</strong> envío gratis, entrega en un plazo de 24 horas y pago contra entrega.
               </li>
               <li>
-                <strong>Resto del país:</strong> cotizamos el envío con las plataformas de las transportadoras según la ciudad
-                y el tamaño del pedido, y te informamos por WhatsApp o llamada el costo y el total final. El pedido solo se
+                <strong>Resto del país:</strong> solo cobramos el valor que cobre la transportadora, sin recargos. Lo
+                cotizamos en sus plataformas según la ciudad y el tamaño del pedido y te informamos por WhatsApp o llamada
+                el valor aproximado y el total. El pedido solo se
                 despacha si aceptas ese valor; si no lo aceptas, se cancela sin costo. Despachamos en un plazo de 24 horas
                 desde que se confirma el pedido y el tiempo de entrega depende de la transportadora. Si se retrasa, te
                 mantendremos informado; seguimos siendo responsables ante ti por la entrega.

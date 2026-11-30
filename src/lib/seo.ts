@@ -63,7 +63,7 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   "Herramientas Manuales":
     "Herramientas manuales en Villavicencio: juegos de copas, destornilladores, alicates, pinzas de presión y más de Truper, Total, Stanley y Pretul.",
   "Herramientas Eléctricas":
-    "Herramientas eléctricas en Villavicencio: taladros, pulidoras, rotomartillos, lijadoras y pistolas de pintar Total, Truper, DeWalt y Bosch.",
+    "Herramientas eléctricas en Villavicencio: taladros, pulidoras, rotomartillos, lijadoras y pistolas de pintar Total y Truper, además de réplicas tipo DeWalt y Bosch.",
   "Bombas e Hidrolavadoras":
     "Electrobombas Truper y Pretul e hidrolavadoras Total en Villavicencio. Bombas de agua para casa y finca, envíos a toda Colombia.",
   Sujeción: "Herramientas de sujeción: hombre solo, alicates y pinzas de presión Truper y Stanley. Compra en FerreEcoTools, Villavicencio.",

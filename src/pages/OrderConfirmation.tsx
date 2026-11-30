@@ -3,7 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2, Printer, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { formatCOP, readLastOrder, SHIPPING_NOTE, shortOrderCode } from "@/lib/order";
+import { formatCOP, readLastOrder, SHIPPING_NOTE, shippingLabelFor, shortOrderCode } from "@/lib/order";
+import { isCodCity } from "@/data/businessInfo";
 import { SELLER_LABEL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from "@/data/businessInfo";
 
 /** Comprobante del pedido enviado: imprimible o guardable como PDF desde el navegador */
@@ -47,8 +48,8 @@ const OrderConfirmation = () => {
             <div className="rounded-2xl border border-border/70 bg-muted/40 p-5 mb-6 text-sm leading-relaxed">
               <p className="font-semibold mb-1">Próximo paso</p>
               <p className="text-muted-foreground">
-                Te escribiremos por WhatsApp al {order.customer.phone} para confirmar el valor del transporte, el medio de
-                pago y el total final. El pedido se despacha solo cuando lo confirmes. {SHIPPING_NOTE}
+                Te escribiremos por WhatsApp al {order.customer.phone} para confirmar el pedido y, si es envío nacional, el
+                valor de la transportadora y el medio de pago. El pedido se despacha solo cuando lo confirmes. {SHIPPING_NOTE}
               </p>
             </div>
 
@@ -76,7 +77,7 @@ const OrderConfirmation = () => {
               </div>
               <div className="flex justify-between">
                 <dt>Transporte</dt>
-                <dd>Por cotizar</dd>
+                <dd>{shippingLabelFor(isCodCity(order.customer.city.split(",")[0]))}</dd>
               </div>
               <div className="flex justify-between">
                 <dt>Pago</dt>

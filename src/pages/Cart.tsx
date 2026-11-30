@@ -191,14 +191,14 @@ const Cart = () => {
                 )}
                 <div className="flex justify-between gap-4 text-muted-foreground">
                   <span>Transporte</span>
-                  <span className="text-right font-medium text-foreground">Se cotiza antes del despacho</span>
+                  <span className="text-right font-medium text-foreground">Gratis en Villavicencio · nacional según transportadora</span>
                 </div>
                 <div className="border-t border-dashed border-border pt-4 mt-4 flex items-baseline justify-between gap-3">
                   <span className="font-semibold text-base">Total productos</span>
                   <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(summary.subtotal)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Total final = productos + transporte. {SHIPPING_NOTE}
+                  {SHIPPING_NOTE}
                 </p>
               </div>
 
