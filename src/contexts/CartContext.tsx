@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { products as catalog } from "@/data/products";
 
 export interface Product {
   id: number;
@@ -32,9 +33,21 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // El carrito guardado solo conserva id y cantidad válidos: nombre, precio y existencias se
+  // toman siempre del catálogo actual (evita precios desactualizados o manipulados en el navegador).
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const savedCart = localStorage.getItem("ferreteria-cart");
-    return savedCart ? JSON.parse(savedCart) : [];
+    try {
+      const saved = JSON.parse(localStorage.getItem("ferreteria-cart") || "[]") as Array<{ id?: unknown; quantity?: unknown }>;
+      if (!Array.isArray(saved)) return [];
+      return saved.flatMap((entry) => {
+        const product = catalog.find((p) => p.id === Number(entry?.id));
+        if (!product || product.stock <= 0) return [];
+        const quantity = Math.min(Math.max(1, Math.floor(Number(entry?.quantity) || 1)), product.stock);
+        return [{ ...product, quantity }];
+      });
+    } catch {
+      return [];
+    }
   });
 
   useEffect(() => {
@@ -45,6 +58,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === product.id);
       if (existingItem) {
+        if (existingItem.quantity >= product.stock) {
+          toast({
+            title: "Cantidad máxima disponible",
+            description: `Solo hay ${product.stock} unidades de ${product.name}.`,
+          });
+          return prevCart;
+        }
         toast({
           title: "Producto actualizado",
           description: `${product.name} cantidad aumentada en el carrito`,
@@ -57,6 +77,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         title: "Producto agregado",
         description: `${product.name} añadido al carrito`,
       });
+      if (product.stock <= 0) return prevCart;
       return [...prevCart, { ...product, quantity: 1 }];
     });
   };

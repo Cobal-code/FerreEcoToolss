@@ -1,3 +1,6 @@
+import { Link } from "react-router-dom";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BUSINESS_HOURS, BUSINESS_HOURS_NOTE, EMAIL, PHONES, PRIVACY_VERSION, WHATSAPP_NUMBER } from "@/data/businessInfo";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -5,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Mail, MapPin, Phone, Clock, MessageCircle, Send, Loader2 } from "lucide-react";
+import { Mail, MapPin, Phone, Clock, MessageCircle, Send, Loader2, Camera } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { LocationMap } from "@/components/LocationMap";
@@ -24,11 +27,12 @@ const Contact = () => {
     phone: "",
     message: "",
   });
+  const [dataConsent, setDataConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   const handleWhatsAppClick = () => {
     const message = encodeURIComponent("¡Hola FerreEcoTools! Estoy interesado en sus productos y quisiera más información.");
-    const phoneNumber = "573137906406";
-    window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener,noreferrer");
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -48,6 +52,17 @@ const Contact = () => {
       return;
     }
 
+    if (!dataConsent) {
+      toast({
+        title: "Falta tu autorización",
+        description: "Marca la casilla de tratamiento de datos para poder responderte.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (honeypot) return; // envío automatizado
+
     setIsSubmitting(true);
 
     try {
@@ -57,6 +72,7 @@ const Contact = () => {
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           message: formData.message.trim(),
+          consent: { dataTreatment: true, privacyVersion: PRIVACY_VERSION, source: "formulario_contacto" },
         },
       });
 
@@ -68,6 +84,7 @@ const Contact = () => {
       });
 
       setFormData({ name: "", email: "", phone: "", message: "" });
+      setDataConsent(false);
     } catch (error: any) {
       console.error("Error sending contact email:", error);
       toast({
@@ -147,6 +164,30 @@ const Contact = () => {
                       required
                     />
                   </div>
+                  {/* Campo trampa contra bots: oculto para personas */}
+                  <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                    <label>
+                      Sitio web
+                      <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                    </label>
+                  </div>
+                  <div className="flex items-start gap-3 rounded-xl border border-border p-3">
+                    <Checkbox
+                      id="contact-consent"
+                      checked={dataConsent}
+                      onCheckedChange={(v) => setDataConsent(v === true)}
+                      className="mt-0.5"
+                    />
+                    <div className="text-sm leading-snug">
+                      <label htmlFor="contact-consent" className="cursor-pointer">
+                        Autorizo el tratamiento de mis datos para responder este mensaje, según la{" "}
+                      </label>
+                      <Link to="/privacidad" target="_blank" className="font-medium text-primary underline underline-offset-2">
+                        Política de Tratamiento de Datos
+                      </Link>
+                      . <span className="text-muted-foreground">(Obligatorio)</span>
+                    </div>
+                  </div>
                   <Button
                     type="submit"
                     className="w-full"
@@ -175,7 +216,7 @@ const Contact = () => {
               <Card className="rounded-2xl border border-[#25D366]/30 bg-[#25D366]/[0.06] shadow-none">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center gap-2 text-lg">
-                    <MessageCircle className="h-5 w-5 text-[#25D366]" />
+                    <MessageCircle className="h-5 w-5 text-[#128C4A] dark:text-[#25D366]" />
                     WhatsApp (Respuesta rápida)
                   </CardTitle>
                 </CardHeader>
@@ -185,7 +226,7 @@ const Contact = () => {
                   </p>
                   <Button
                     onClick={handleWhatsAppClick}
-                    className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white"
+                    className="w-full bg-[#25D366] hover:bg-[#1FBE5B] text-[#0B2E17]"
                   >
                     <MessageCircle className="mr-2 h-5 w-5" />
                     Abrir WhatsApp
@@ -202,8 +243,13 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Teléfonos</h3>
-                      <p className="text-muted-foreground">+57 313 790 6406</p>
-                      <p className="text-muted-foreground">+57 310 734 8281</p>
+                      {PHONES.map((phone) => (
+                        <p key={phone}>
+                          <a href={`tel:${phone.replace(/s/g, "")}`} className="text-muted-foreground hover:text-primary">
+                            {phone}
+                          </a>
+                        </p>
+                      ))}
                     </div>
                   </div>
                 </CardContent>
@@ -218,7 +264,9 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Email</h3>
-                      <p className="text-muted-foreground">ferreecotools@gmail.com</p>
+                      <a href={`mailto:${EMAIL}`} className="text-muted-foreground hover:text-primary break-all">
+                        {EMAIL}
+                      </a>
                     </div>
                   </div>
                 </CardContent>
@@ -250,9 +298,29 @@ const Contact = () => {
                     </div>
                     <div>
                       <h3 className="font-semibold mb-1">Horario de Atención</h3>
-                      <p className="text-muted-foreground">Lunes a Viernes: 9:00 - 18:00</p>
-                      <p className="text-muted-foreground">Sábados: 9:00 - 14:00</p>
-                      <p className="text-muted-foreground">Domingos: Cerrado</p>
+                      {BUSINESS_HOURS.map((h) => (
+                        <p key={h.days} className="text-muted-foreground">
+                          {h.days}: {h.hours}
+                        </p>
+                      ))}
+                      <p className="mt-1 text-xs text-muted-foreground">{BUSINESS_HOURS_NOTE}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Espacio reservado para fotos reales de la tienda (no se usan fotos de relleno) */}
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                      <Camera className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold mb-1">Nuestra tienda</h3>
+                      <p className="text-muted-foreground">
+                        Muy pronto: fotos reales de nuestro local y del equipo FerreEcoTools.
+                      </p>
                     </div>
                   </div>
                 </CardContent>

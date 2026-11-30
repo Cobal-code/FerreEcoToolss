@@ -31,6 +31,8 @@ import { useProductReviews } from "@/hooks/useProductReviews";
 import { getCampaignEndDate } from "@/utils/saleEndDate";
 import { getWebpSrc } from "@/lib/imageSrc";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { getStatedWarranty } from "@/lib/warranty";
+import { SELLER_LABEL, WHATSAPP_NUMBER } from "@/data/businessInfo";
 import { findProductByParam, getProductDescription, getProductPath, getProductTitle, SITE_URL } from "@/lib/seo";
 
 const ProductDetail = () => {
@@ -309,10 +311,45 @@ const ProductDetail = () => {
               <Boxes className="h-5 w-5 text-muted-foreground" />
               <div>
                 <span className="text-sm text-muted-foreground">Stock disponible:</span>
-                <span className={`ml-2 font-bold ${product.stock > 10 ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}`}>
+                <span className={`ml-2 font-bold ${product.stock > 10 ? 'text-green-700 dark:text-green-400' : 'text-orange-700 dark:text-orange-400'}`}>
                   {product.stock} unidades
                 </span>
               </div>
+            </div>
+
+            {/* Garantía del producto: término y quién responde */}
+            <div className="rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-sm leading-relaxed">
+              <p className="flex items-center gap-2 font-semibold">
+                <Shield className="h-4 w-4 text-primary" aria-hidden="true" />
+                Garantía
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {getStatedWarranty(product) ? (
+                  <>
+                    Término informado: <strong className="text-foreground">{getStatedWarranty(product)}</strong>.
+                  </>
+                ) : (
+                  <>
+                    La garantía es la que nos otorgan el fabricante o nuestro proveedor; si no se informa otro término,
+                    es de <strong className="text-foreground">1 año</strong> desde la entrega. Pregúntanos el término exacto
+                    de este producto.
+                  </>
+                )}{" "}
+                Responde {SELLER_LABEL} como vendedor, junto con el productor o importador.
+              </p>
+              <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
+                <Link to="/devoluciones#garantia" className="font-medium text-primary underline underline-offset-2">
+                  Condiciones de garantía y retracto
+                </Link>
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola FerreEcoTools, necesito ayuda con la garantía de: ${product.name}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Reclamar por WhatsApp
+                </a>
+              </p>
             </div>
 
             {/* Action Buttons */}
@@ -341,10 +378,10 @@ const ProductDetail = () => {
               <Card className="h-full shadow-none bg-muted/30">
                 <CardContent className="p-3 sm:p-4 text-center">
                   <Truck className="h-6 w-6 text-primary mx-auto mb-2" />
-                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide">Envío rápido</p>
+                  <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide">Envíos a Colombia</p>
                 </CardContent>
               </Card>
-              <Link to="/devoluciones" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <Link to="/devoluciones#garantia" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 <Card className="h-full shadow-none bg-muted/30 hover:bg-background hover:border-primary/30 hover:shadow-soft cursor-pointer">
                   <CardContent className="p-3 sm:p-4 text-center">
                     <Shield className="h-6 w-6 text-primary mx-auto mb-2" />
@@ -356,7 +393,7 @@ const ProductDetail = () => {
                 <Card className="h-full shadow-none bg-muted/30 hover:bg-background hover:border-primary/30 hover:shadow-soft cursor-pointer">
                   <CardContent className="p-3 sm:p-4 text-center">
                     <Package className="h-6 w-6 text-primary mx-auto mb-2" />
-                    <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide">Devoluciones</p>
+                    <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wide">Retracto y devoluciones</p>
                   </CardContent>
                 </Card>
               </Link>

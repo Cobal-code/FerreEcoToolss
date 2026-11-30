@@ -700,7 +700,7 @@ Todo lo necesario para mecánica, mantenimiento y bricolaje en un solo estuche. 
       "/images/productos/bosh-4.jpg",
       "/images/productos/bosh-2.jpg",
     ],
-    description: `**Potencia alemana** para tus proyectos más exigentes. Este kit incluye el taladro percutor **Bosch GBH 2-26 DFR**, ideal para perforar y cincelar en concreto, mampostería, madera y metal.
+    description: `Para tus proyectos más exigentes. Este kit incluye el taladro percutor **Bosch GBH 2-26 DFR**, ideal para perforar y cincelar en concreto, mampostería, madera y metal.
 
 ## Contenido del kit
 - Taladro percutor Bosch **GBH 2-26 DFR (SDS-plus)**
@@ -717,7 +717,6 @@ Todo lo necesario para mecánica, mantenimiento y bricolaje en un solo estuche. 
 [[3 funciones|**Perforación, percusión y cincelado** en un solo equipo.]]
 [[Ergonomía|Empuñadura cómoda para mayor control.]]
 
-* Producto original, en excelente estado y listo para usar
 * Herramienta confiable, duradera y de **alto rendimiento**`,
     stock: 120
   },
@@ -858,7 +857,8 @@ El kit incluye **3 copas de impacto**, ideales para trabajos mecánicos de alto 
 
 ## Especificaciones
 - Voltaje: **24V**
-- Tipo: taladro inalámbrico de impacto (réplica DEWALT)
+- Tipo: taladro inalámbrico de impacto
+- **Artículo réplica:** no es un producto original DEWALT
 - Baterías: **2 unidades** de litio-ion
 - Accesorios: 3 copas de impacto
 - Diseño ergonómico y compacto
@@ -874,7 +874,7 @@ El kit incluye **3 copas de impacto**, ideales para trabajos mecánicos de alto 
   },
   {
     id: 23,
-    name: "Taladro DEWALT 24V Inalámbrico – Kit Completo con 2 Baterías, Copas y Puntas",
+    name: "Taladro Inalámbrico DEWALT Réplica 24V – Kit Completo con 2 Baterías, Copas y Puntas",
     price: 185000,
     shortDescription: "Kit completo con taladro 24V, 2 baterías, brocas para metal y madera, 6 puntas, 9 copas y extensor flexible. Todo listo para cualquier proyecto.",
     category: "Herramientas Eléctricas",
@@ -884,7 +884,7 @@ El kit incluye **3 copas de impacto**, ideales para trabajos mecánicos de alto 
       "/images/productos/tala-dewa-3.jpg",
       "/images/productos/tala-dewa-1.jpg",
     ],
-    description: `El taladro inalámbrico **DEWALT de 24V** combina potencia, autonomía y versatilidad en un solo equipo. Con dos baterías de litio-ion y un kit completo de accesorios tendrás todo lo necesario para trabajos en madera, metal y tareas mecánicas.
+    description: `Este taladro inalámbrico **réplica DEWALT de 24V** combina potencia, autonomía y versatilidad en un solo equipo. Con dos baterías de litio-ion y un kit completo de accesorios tendrás todo lo necesario para trabajos en madera, metal y tareas mecánicas.
 
 ## Incluye
 | Accesorio | Cantidad |
@@ -898,6 +898,7 @@ El kit incluye **3 copas de impacto**, ideales para trabajos mecánicos de alto 
 ## Características
 - Voltaje: **24V**
 - Taladro inalámbrico de impacto
+- **Artículo réplica:** no es un producto original DEWALT
 - Diseño ergonómico y compacto
 - Ideal para hogar, taller y proyectos mecánicos
 
@@ -1303,13 +1304,13 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
     id: 34,
     name: "Casco de Seguridad Tipo II",
     price: 18500,
-    shortDescription: "Casco industrial tipo II con arnés de 4 puntos, sistema de ventilación y ranuras para accesorios. Protección lateral certificada ANSI/ISEA Z89.1.",
+    shortDescription: "Casco industrial tipo II con arnés de 4 puntos, sistema de ventilación y ranuras para accesorios.",
     category: "Seguridad",
     image: "/images/productos/sin-foto.svg",
     images: [
       "/images/productos/sin-foto.svg"
     ],
-    description: `Casco industrial con **arnés ajustable** y sistema de ventilación certificado, diseñado para obras y entornos con riesgo de impacto lateral.
+    description: `Casco industrial con **arnés ajustable** y sistema de ventilación, diseñado para obras y entornos con riesgo de impacto lateral.
 
 ## Especificaciones
 - Tipo: **II** (protección lateral)
@@ -1321,9 +1322,8 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 * Sistema de **ventilación**
 * Ranuras para accesorios
 * Banda antisudor **reemplazable**
-* Cumple normas **ANSI/ISEA Z89.1**
 
-> Protección certificada para jornadas largas sin sacrificar comodidad.`,
+> Pensado para jornadas largas sin sacrificar comodidad.`,
     stock: 48
   },
   {
@@ -1342,13 +1342,11 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 | Material | Policarbonato |
 | Protección | **UV 99.9%** |
 | Recubrimiento | Antirayas y antivaho |
-| Norma | ANSI Z87.1 |
 
 ## Características
 * Diseño **envolvente** para cobertura lateral
 * Patillas ajustables
-* Ligeras y cómodas
-* Cumple normas **ANSI Z87.1**`,
+* Ligeras y cómodas`,
     stock: 90
   },
   {
@@ -1396,13 +1394,11 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 | Suela | Poliuretano antideslizante |
 | Dieléctrico | Hasta **18 kV** |
 | Tallas disponibles | 38 - 45 |
-| Norma | ASTM F2413 |
 
 ## Características
 * Resistentes a **aceites y químicos**
 * Plantilla **antiperforación**
-* Cuero hidrofugado
-* Cumple normas **ASTM F2413**`,
+* Cuero hidrofugado`,
     stock: 35
   },
   {
@@ -1426,8 +1422,7 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 ## Características
 * Ajuste facial **sellado**
 * Clip nasal moldeable
-* Bandas elásticas ajustables
-* Cumple normas **NIOSH**`,
+* Bandas elásticas ajustables`,
     stock: 120
   },
   {
@@ -1449,13 +1444,11 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 | Anillos D | **Dorsal y pectoral** |
 | Capacidad | **140 kg** |
 | Ajustes | Piernas y torso |
-| Norma | ANSI Z359.11 |
 
 ## Características
 [[Conexión rápida|Hebillas que agilizan el **enganche seguro**.]]
 [[Correas acolchadas|Comodidad durante toda la jornada.]]
-[[Indicador de caída|Señal visual para retirar el equipo.]]
-[[Certificación|Cumple **ANSI Z359.11**.]]`,
+[[Indicador de caída|Señal visual para retirar el equipo.]]`,
     stock: 15
   },
   {
@@ -1478,8 +1471,7 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 ## Características
 * Almohadillas **reemplazables**
 * Diadema acolchada
-* **Plegables** para transporte
-* Cumple normas **ANSI S3.19**`,
+* **Plegables** para transporte`,
     stock: 42
   },
   {
@@ -1499,13 +1491,11 @@ Esmeriladora angular **compacta y robusta**, ideal para herrería, construcción
 | Material | Malla de poliéster |
 | Color | Amarillo fluorescente |
 | Talla | Universal |
-| Norma | ANSI/ISEA 107 |
 
 ## Características
 * Cintas reflectivas de **50 mm**
 * Cierre de **velcro** frontal
-* Ligero y transpirable
-* Cumple normas **ANSI/ISEA 107**`,
+* Ligero y transpirable`,
     stock: 68
   },
 

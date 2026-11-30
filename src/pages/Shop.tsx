@@ -41,7 +41,7 @@ const Shop = () => {
       : {
           title: "Tienda de herramientas | FerreEcoTools",
           description:
-            "Catálogo completo de FerreEcoTools: herramientas manuales y eléctricas, bombas, hidrolavadoras, medición y seguridad. Pago contra entrega y envíos a toda Colombia.",
+            "Catálogo completo de FerreEcoTools: herramientas manuales y eléctricas, bombas, hidrolavadoras, medición y seguridad. Pago contra entrega en Villavicencio y envíos a toda Colombia.",
           path: "/tienda",
         },
   );
@@ -132,11 +132,11 @@ const Shop = () => {
         {/* Header */}
         <div className="mb-6 md:mb-8">
           <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2">
-            {showBestsellersOnly ? "Productos Más Vendidos" : "Nuestra Tienda"}
+            {showBestsellersOnly ? "Últimas unidades" : "Nuestra Tienda"}
           </h1>
           <p className="text-muted-foreground">
             {showBestsellersOnly 
-              ? "Los favoritos de nuestros clientes, ordenados por popularidad"
+              ? "Productos con pocas unidades disponibles en este momento"
               : "Explora nuestro catálogo completo de productos"
             }
           </p>
@@ -199,7 +199,7 @@ const Shop = () => {
               className={`gap-1.5 rounded-full ${showBestsellersOnly ? "" : "border border-border bg-background text-foreground hover:bg-muted hover:text-foreground hover:border-border hover:shadow-none"}`}
             >
               <TrendingUp className="h-4 w-4" />
-              Más Vendidos
+              Últimas unidades
             </Button>
             
             {(searchQuery || selectedCategory !== "all" || showBestsellersOnly) && (
@@ -207,7 +207,7 @@ const Shop = () => {
                 <span className="text-sm text-muted-foreground ml-2">Filtros:</span>
                 {showBestsellersOnly && (
                   <Badge variant="secondary" className="bg-primary/10 text-primary">
-                    Más Vendidos
+                    Últimas unidades
                   </Badge>
                 )}
                 {searchQuery && (
@@ -245,12 +245,6 @@ const Shop = () => {
           <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {filteredProducts.map((product, index) => (
               <div key={product.id} className="relative h-full">
-                {showBestsellersOnly && (
-                  <div className="absolute top-5 left-5 z-10 bg-foreground/90 backdrop-blur-sm text-background text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1 pointer-events-none">
-                    <TrendingUp className="h-3 w-3" />
-                    #{index + 1} Vendido
-                  </div>
-                )}
                 <ProductCard product={product} />
               </div>
             ))}

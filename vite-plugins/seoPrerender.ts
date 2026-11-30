@@ -40,6 +40,24 @@ export const seoPrerender = (alias: Record<string, string>): Plugin => ({
     try {
       const { products } = await server.ssrLoadModule("/src/data/products.ts");
       const seo = await server.ssrLoadModule("/src/lib/seo.ts");
+
+      // El servidor valida precios con su propio catálogo: debe coincidir con el de la tienda
+      const { productCatalog } = await server.ssrLoadModule("/supabase/functions/_shared/products.ts");
+      const mismatches: string[] = [];
+      for (const p of products) {
+        const s = productCatalog.find((x: { id: number }) => x.id === p.id);
+        if (!s) mismatches.push(`#${p.id} no existe en el catálogo del servidor`);
+        else if (s.price !== p.price || s.category !== p.category || s.stock !== p.stock)
+          mismatches.push(`#${p.id} precio/categoría/stock distintos (tienda ${p.price}/${p.category}/${p.stock}, servidor ${s.price}/${s.category}/${s.stock})`);
+      }
+      for (const s of productCatalog) {
+        if (!products.some((p: { id: number }) => p.id === s.id)) mismatches.push(`#${s.id} solo existe en el servidor`);
+      }
+      if (mismatches.length) {
+        throw new Error(
+          `Catálogo desincronizado entre src/data/products.ts y supabase/functions/_shared/products.ts:\n- ${mismatches.join("\n- ")}`,
+        );
+      }
       const today = new Date().toISOString().slice(0, 10);
       const urls: string[] = STATIC_PAGES.map((p) => `${seo.SITE_URL}${p}`);
       const redirects: string[] = [];

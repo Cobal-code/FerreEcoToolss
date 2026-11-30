@@ -14,6 +14,8 @@ interface Review {
   rating: number;
   review_text: string | null;
   created_at: string;
+  /** Lo marca la tienda manualmente cuando tiene evidencia de la compra */
+  is_verified_purchase: boolean;
   images: { id: string; image_url: string }[];
 }
 
@@ -26,6 +28,7 @@ interface ReviewRPCResponse {
   review_text: string | null;
   created_at: string;
   updated_at: string;
+  is_verified_purchase?: boolean;
 }
 
 interface ReviewsListProps {
@@ -87,6 +90,7 @@ export const ReviewsList = ({ productId, refreshTrigger }: ReviewsListProps) => 
               rating: review.rating,
               review_text: review.review_text,
               created_at: review.created_at,
+              is_verified_purchase: review.is_verified_purchase === true,
               images: Array.isArray(imagesData) ? imagesData : [],
             };
           })
@@ -223,7 +227,14 @@ const ReviewCard = ({ review }: { review: Review }) => {
             </span>
           </div>
           <div>
-            <p className="font-semibold text-sm">{review.customer_name}</p>
+            <p className="font-semibold text-sm">
+              {review.customer_name}
+              {review.is_verified_purchase && (
+                <span className="ml-2 inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-semibold text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                  Compra verificada
+                </span>
+              )}
+            </p>
             <p className="text-xs text-muted-foreground">
               {format(new Date(review.created_at), "d 'de' MMMM, yyyy", { locale: es })}
             </p>

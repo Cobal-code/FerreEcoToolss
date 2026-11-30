@@ -5,17 +5,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, ArrowRight } from "lucide-react";
 import { getWebpSrc } from "@/lib/imageSrc";
 import { getProductPath } from "@/lib/seo";
+import { buildOrderSummary, formatCOP, SHIPPING_NOTE } from "@/lib/order";
 
 const Cart = () => {
-  const { cart, removeFromCart, updateQuantity, getCartTotal } = useCart();
+  const { cart, removeFromCart, updateQuantity } = useCart();
   const navigate = useNavigate();
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-    }).format(price);
-  };
+  const summary = buildOrderSummary(cart);
+  const formatPrice = formatCOP;
 
   if (cart.length === 0) {
     return (
@@ -184,17 +180,26 @@ const Cart = () => {
 
               <div className="space-y-3 mb-5 text-sm">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Subtotal</span>
-                  <span className="tabular-nums text-foreground">{formatPrice(getCartTotal())}</span>
+                  <span>Productos ({summary.itemCount})</span>
+                  <span className="tabular-nums text-foreground">{formatPrice(summary.subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>Envío</span>
-                  <span>Por calcular</span>
+                {summary.savings > 0 && (
+                  <div className="flex justify-between text-green-700 dark:text-green-400">
+                    <span>Ahorro en ofertas (incluido)</span>
+                    <span className="tabular-nums">−{formatPrice(summary.savings)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-4 text-muted-foreground">
+                  <span>Transporte</span>
+                  <span className="text-right font-medium text-foreground">Se cotiza antes del despacho</span>
                 </div>
-                <div className="border-t border-dashed border-border pt-4 mt-4 flex items-baseline justify-between">
-                  <span className="font-semibold text-base">Total</span>
-                  <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(getCartTotal())}</span>
+                <div className="border-t border-dashed border-border pt-4 mt-4 flex items-baseline justify-between gap-3">
+                  <span className="font-semibold text-base">Total productos</span>
+                  <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(summary.subtotal)}</span>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  Total final = productos + transporte. {SHIPPING_NOTE}
+                </p>
               </div>
 
               <Button
@@ -202,12 +207,14 @@ const Cart = () => {
                 className="w-full shadow-lg shadow-primary/25"
                 onClick={() => navigate("/checkout")}
               >
-                Proceder al Pago
+                Revisar y enviar pedido
                 <ArrowRight className="h-5 w-5" />
               </Button>
 
               <p className="text-xs text-muted-foreground text-center mt-4 leading-relaxed">
-                El costo de envío se calculará en el siguiente paso
+                Pago contra entrega en Villavicencio; envíos a toda Colombia. Antes de confirmar podrás revisar el pedido, los{" "}
+                <Link to="/terminos" className="underline underline-offset-2 hover:text-foreground">términos</Link> y la{" "}
+                <Link to="/privacidad" className="underline underline-offset-2 hover:text-foreground">política de datos</Link>.
               </p>
             </div>
           </div>

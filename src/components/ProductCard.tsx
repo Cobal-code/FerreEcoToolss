@@ -12,6 +12,7 @@ import { StarRating } from "@/components/reviews/StarRating";
 import { getCampaignEndDate, getTimeRemaining } from "@/utils/saleEndDate";
 import { ProductCardImage } from "@/components/ProductCardImage";
 import { getCardSummary } from "@/lib/plainText";
+import { formatCOP } from "@/lib/order";
 import { getProductPath } from "@/lib/seo";
 
 interface ProductCardProps {
@@ -50,12 +51,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     return () => clearInterval(timer);
   }, [campaignEndTime]);
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-    }).format(price);
-  };
+  const formatPrice = formatCOP;
 
   const formatNumber = (num: number) => num.toString().padStart(2, "0");
 
@@ -122,19 +118,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
               </span>
             )}
           </div>
-
-          {/* Addi promotion for high-value products (>50,000 COP) */}
-          {product.price >= 50000 && (
-            <div className="flex items-center gap-2 bg-[#00D26A]/[0.07] rounded-lg px-2 py-1.5">
-              <svg viewBox="0 0 50 20" className="h-4 w-auto flex-shrink-0">
-                <rect width="50" height="20" rx="4" fill="#3BDB89"/>
-                <text x="25" y="14" textAnchor="middle" fill="white" fontFamily="Arial, sans-serif" fontWeight="bold" fontSize="10">addi</text>
-              </svg>
-              <span className="text-xs font-medium text-[#00A653]">
-                Paga en cuotas con Addi
-              </span>
-            </div>
-          )}
 
           <p className="text-xs text-muted-foreground">
             Stock: {product.stock} unidades

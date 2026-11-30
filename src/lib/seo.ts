@@ -10,7 +10,7 @@ export const SITE_URL = "https://ferreecotools.com";
 export const SITE_NAME = "FerreEcoTools";
 export const DEFAULT_TITLE = "FerreEcoTools - Herramientas y Materiales de Construcción";
 export const DEFAULT_DESCRIPTION =
-  "Ferretería en Villavicencio: herramientas manuales y eléctricas, bombas, hidrolavadoras, medición y seguridad. Pago contra entrega y envíos a toda Colombia.";
+  "Ferretería en Villavicencio: herramientas manuales y eléctricas, bombas, hidrolavadoras, medición y seguridad. Pago contra entrega en Villavicencio y envíos a toda Colombia.";
 export const DEFAULT_IMAGE = `${SITE_URL}/favicon.png`;
 
 /** Convierte un texto en slug: minúsculas, sin tildes y con guiones */
@@ -54,7 +54,7 @@ export const getProductTitle = (product: Product): string => `${product.name} | 
 /** Meta descripción única por producto (máx. ~160 caracteres) */
 export const getProductDescription = (product: Product): string => {
   const summary = toPlainText(product.shortDescription || product.description || "");
-  const tail = ` Precio: ${formatCOP(product.price)}. Pago contra entrega y envíos a toda Colombia.`;
+  const tail = ` Precio: ${formatCOP(product.price)}. Pago contra entrega en Villavicencio y envíos a toda Colombia.`;
   return `${truncate(summary, 160 - tail.length)}${tail}`;
 };
 
@@ -65,12 +65,12 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   "Herramientas Eléctricas":
     "Herramientas eléctricas en Villavicencio: taladros, pulidoras, rotomartillos, lijadoras y pistolas de pintar Total, Truper, DeWalt y Bosch.",
   "Bombas e Hidrolavadoras":
-    "Electrobombas Truper y Pretul e hidrolavadoras Total en Villavicencio. Bombas de agua para casa y finca con pago contra entrega.",
+    "Electrobombas Truper y Pretul e hidrolavadoras Total en Villavicencio. Bombas de agua para casa y finca, envíos a toda Colombia.",
   Sujeción: "Herramientas de sujeción: hombre solo, alicates y pinzas de presión Truper y Stanley. Compra en FerreEcoTools, Villavicencio.",
-  Medición: "Herramientas de medición: flexómetros, plomadas y transportadores digitales. Compra en FerreEcoTools con pago contra entrega.",
+  Medición: "Herramientas de medición: flexómetros, plomadas y transportadores digitales. Compra en FerreEcoTools con envíos a toda Colombia.",
   Seguridad:
     "Elementos de seguridad industrial: caretas para soldar, gafas, cascos, guantes y protección auditiva. FerreEcoTools, Villavicencio.",
-  Hogar: "Electrodomésticos para el hogar como licuadoras de vaso de vidrio. Compra en FerreEcoTools, Villavicencio, con pago contra entrega.",
+  Hogar: "Electrodomésticos para el hogar como licuadoras de vaso de vidrio. Compra en FerreEcoTools, Villavicencio, con envíos a toda Colombia.",
 };
 
 export const getCategoryTitle = (category: string): string => `${category} | ${SITE_NAME}`;

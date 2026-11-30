@@ -34,7 +34,7 @@ export const productCatalog: ServerProduct[] = [
   { id: 20, name: "Taladro Inalámbrico TOTAL 20V – 2 Baterías + Kit de Accesorios", price: 350000, category: "Herramientas Eléctricas", stock: 85 },
   { id: 21, name: "PULIDORA 2000W 7\" INDUSTRIAL (TOTAL)", price: 385000, category: "Herramientas Eléctricas", stock: 65 },
   { id: 22, name: "Taladro Inalámbrico de Impacto DEWALT Réplica 24V – 2 Baterías + 3 Copas de Impacto", price: 285000, category: "Herramientas Eléctricas", stock: 42 },
-  { id: 23, name: "Taladro DEWALT 24V Inalámbrico – Kit Completo con 2 Baterías, Copas y Puntas", price: 185000, category: "Herramientas Eléctricas", stock: 150 },
+  { id: 23, name: "Taladro Inalámbrico DEWALT Réplica 24V – Kit Completo con 2 Baterías, Copas y Puntas", price: 185000, category: "Herramientas Eléctricas", stock: 150 },
   { id: 24, name: "Pistola de Fulminantes – Kit Completo con Gafas, Fulminantes", price: 120000, category: "Sujeción", stock: 55 },
   { id: 25, name: "Gafas para Soldadura con Oxiacetileno, Sombra 6, TRUPER", price: 30000, category: "Seguridad", stock: 35 },
   { id: 26, name: "Hombre Solo de Presion 10\" Mordaza Recta Mango Vinil, Truper", price: 43000, category: "Sujeción", stock: 28 },
@@ -99,6 +99,12 @@ export function validateCartItems(items: Array<{ id: number; quantity: number }>
     const product = getProductById(item.id);
     if (!product) {
       console.error(`Invalid product ID: ${item.id}`);
+      return null;
+    }
+
+    // Producto agotado: no se acepta en el pedido
+    if (product.stock <= 0) {
+      console.error(`Out of stock product ID: ${item.id}`);
       return null;
     }
 

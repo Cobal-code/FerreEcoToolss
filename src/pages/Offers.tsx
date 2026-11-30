@@ -7,7 +7,7 @@ import { Tag } from "lucide-react";
 const Offers = () => {
   usePageMeta({
     title: "Ofertas en herramientas | FerreEcoTools",
-    description: "Herramientas con descuento en FerreEcoTools: pulidoras, taladros, electrobombas, juegos de copas y más. Pago contra entrega y envíos a toda Colombia.",
+    description: "Herramientas con descuento en FerreEcoTools: pulidoras, taladros, electrobombas, juegos de copas y más. Pago contra entrega en Villavicencio y envíos a toda Colombia.",
     path: "/ofertas",
   });
   // Filtramos solo los productos en oferta

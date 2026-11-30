@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { ArrowRight, Shield, Truck, CreditCard, Clock, Star, Zap, Wrench, Hammer, Ruler, HardHat, Link2, Droplets, CookingPot, type LucideIcon } from "lucide-react";
+import { ArrowRight, Shield, Truck, Banknote, Clock, MapPin, Zap, Wrench, Hammer, Ruler, HardHat, Link2, Droplets, CookingPot, type LucideIcon } from "lucide-react";
 import { BestSellers } from "@/components/BestSellers";
 import { FeaturedProducts } from "@/components/FeaturedProducts";
 import { products, categories } from "@/data/products";
@@ -31,17 +31,26 @@ const Home = () => {
     [],
   );
 
-  const features = [
-    { icon: Truck, title: "Envío Rápido", text: "Despacho en 24-48 horas" },
-    { icon: Shield, title: "Garantía Oficial", text: "Productos certificados" },
-    { icon: CreditCard, title: "Pago Seguro", text: "Múltiples métodos de pago" },
-    { icon: Wrench, title: "Asesoría Experta", text: "Te ayudamos a elegir" },
+  // Mensajes verificables: cada uno corresponde a una condición publicada en Términos o Devoluciones
+  const features: { icon: LucideIcon; title: string; text: string; to?: string }[] = [
+    { icon: Truck, title: "Envíos a toda Colombia", text: "Despacho en 24 h; costo acordado antes de enviar" },
+    { icon: Shield, title: "Garantía legal", text: "Respondemos como vendedor", to: "/devoluciones#garantia" },
+    { icon: Banknote, title: "Contra entrega en Villavicencio", text: "Efectivo, Nequi, Daviplata, Bancolombia, Bre-B" },
+    { icon: MapPin, title: "Tienda física", text: "Villavicencio, Meta", to: "/contacto" },
   ];
+
+  // Mayor descuento real del catálogo (no un valor fijo)
+  const maxDiscount = Math.max(
+    0,
+    ...products
+      .filter((p) => p.isOnSale && p.originalPrice && p.originalPrice > p.price)
+      .map((p) => Math.round(((p.originalPrice! - p.price) / p.originalPrice!) * 100)),
+  );
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-ink pt-10 pb-20 md:pt-16 md:pb-28">
+      <section className="relative overflow-hidden bg-ink pt-6 pb-14 md:pt-16 md:pb-28">
         {/* Soft brand glow */}
         <div className="pointer-events-none absolute -top-32 -right-32 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 -left-24 h-[24rem] w-[24rem] rounded-full bg-secondary/10 blur-3xl" />
@@ -59,7 +68,7 @@ const Home = () => {
             {/* Left Content */}
             <div className="text-center lg:text-left">
               {/* Urgency Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 mb-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-700">
+              <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 mb-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-700">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
@@ -68,12 +77,12 @@ const Home = () => {
                 <span className="text-xs sm:text-sm font-semibold text-primary">¡Ofertas especiales en herramientas!</span>
               </div>
 
-              <h1 className="font-display text-[2.15rem] leading-[1.08] sm:text-5xl lg:text-6xl font-extrabold mb-5 text-primary-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-1000">
+              <h1 className="font-display text-[1.9rem] leading-[1.1] sm:text-5xl lg:text-6xl font-extrabold mb-3 sm:mb-5 text-ink-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 duration-1000">
                 Compra <span className="text-primary">herramientas profesionales</span> con garantía
               </h1>
 
-              <p className="text-base sm:text-lg md:text-xl leading-relaxed mb-8 text-primary-foreground/70 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-5 duration-1000 delay-150 max-w-xl mx-auto lg:mx-0">
-                Taladros, pulidoras, pistolas de pintura y más. Envío rápido a toda Colombia.
+              <p className="text-base sm:text-lg md:text-xl leading-relaxed mb-5 sm:mb-8 text-ink-foreground/75 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-5 duration-1000 delay-150 max-w-xl mx-auto lg:mx-0">
+                Taladros, pulidoras, pistolas de pintura y más. Pago contra entrega en Villavicencio y envíos a toda Colombia.
               </p>
 
               {/* CTA Buttons */}
@@ -84,7 +93,7 @@ const Home = () => {
                     <ArrowRight className="h-5 w-5" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" className="border border-primary-foreground/20 bg-primary-foreground/5 text-primary-foreground hover:bg-primary-foreground/10 hover:border-primary-foreground/30 hover:text-primary-foreground hover:shadow-none" asChild>
+                <Button size="lg" variant="outline" className="border border-ink-foreground/25 bg-ink-foreground/5 text-ink-foreground hover:bg-ink-foreground/10 hover:border-ink-foreground/35 hover:text-ink-foreground hover:shadow-none" asChild>
                   <Link to="/ofertas">
                     <Zap className="h-5 w-5 text-secondary" />
                     Ofertas activas
@@ -92,45 +101,35 @@ const Home = () => {
                 </Button>
               </div>
 
-              {/* Trust Badges */}
-              <div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-primary-foreground/75 motion-safe:animate-in motion-safe:fade-in duration-1000 delay-300">
+              {/* Datos verificables (desde tablet; en celular están en la franja de abajo) */}
+              <div className="mt-8 hidden sm:flex flex-wrap justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-ink-foreground/80">
                 <div className="flex items-center gap-2">
-                  <Truck className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Envío 24-48h</span>
+                  <Banknote className="h-4 w-4 text-primary" />
+                  <span className="font-medium">Pago contra entrega</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Shield className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Garantía oficial</span>
+                  <span className="font-medium">Garantía legal</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CreditCard className="h-4 w-4 text-secondary" />
-                  <span className="font-medium">Paga con Addi</span>
+                  <MapPin className="h-4 w-4 text-primary" />
+                  <span className="font-medium">Tienda en Villavicencio</span>
                 </div>
-              </div>
-
-              {/* Social Proof */}
-              <div className="mt-6 pt-6 border-t border-primary-foreground/10 flex items-center justify-center lg:justify-start gap-3 motion-safe:animate-in motion-safe:fade-in duration-1000 delay-500">
-                <div className="flex -space-x-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary ring-2 ring-ink flex items-center justify-center">
-                      <Star className="h-3 w-3 text-primary-foreground fill-primary-foreground" />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-sm text-primary-foreground/70">+500 clientes satisfechos</span>
               </div>
             </div>
 
-            {/* Right Content - Llave mixta horizontal formada por productos reales */}
-            <div className="relative">
+            {/* Right Content - Llave mixta horizontal formada por productos reales (desde tablet) */}
+            <div className="relative hidden md:block">
               <HeroWrench>
-                {/* Insignia existente, integrada bajo el cuerpo de la llave */}
+                {/* Insignia con el mayor descuento real del catálogo */}
+                {maxDiscount > 0 && (
                 <div className="absolute bottom-0 left-1/2 z-30 -translate-x-1/2 rounded-full bg-secondary px-3 py-1.5 text-secondary-foreground shadow-xl shadow-black/30 ring-4 ring-ink xl:px-4 xl:py-2">
                   <div className="flex items-center gap-1.5 xl:gap-2">
                     <Zap className="h-3.5 w-3.5 xl:h-4 xl:w-4" aria-hidden="true" />
-                    <span className="whitespace-nowrap text-xs font-bold">Hasta 30% OFF</span>
+                    <span className="whitespace-nowrap text-xs font-bold">Hasta {maxDiscount}% OFF</span>
                   </div>
                 </div>
+                )}
               </HeroWrench>
             </div>
           </div>
@@ -138,28 +137,44 @@ const Home = () => {
       </section>
 
       {/* Features */}
-      <section className="relative z-10 -mt-10 md:-mt-12">
+      <section className="relative z-10 -mt-8 md:-mt-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 rounded-2xl border border-border/70 bg-card shadow-xl shadow-black/[0.06] overflow-hidden">
-            {features.map(({ icon: Icon, title, text }, i) => (
-              <div
-                key={title}
-                className={`flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 sm:p-6 ${
+            {features.map(({ icon: Icon, title, text, to }, i) => {
+              const cellClass = `flex flex-row items-center gap-3 sm:gap-4 p-3 sm:p-6 ${
                   i % 2 === 1 ? "border-l border-border/60" : ""
-                } ${i >= 2 ? "border-t lg:border-t-0 border-border/60" : ""} ${i === 2 ? "lg:border-l" : ""}`}
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
+                } ${i >= 2 ? "border-t lg:border-t-0 border-border/60" : ""} ${i === 2 ? "lg:border-l" : ""}`;
+              const content = (
+                <>
+                  <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-display font-bold text-sm sm:text-base leading-tight">{title}</h2>
+                    <p className="hidden sm:block text-xs sm:text-sm text-muted-foreground mt-0.5">{text}</p>
+                  </div>
+                </>
+              );
+              return to ? (
+                <Link
+                  key={title}
+                  to={to}
+                  className={`${cellClass} transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div key={title} className={cellClass}>
+                  {content}
                 </div>
-                <div className="min-w-0">
-                  <h2 className="font-display font-bold text-sm sm:text-base leading-tight">{title}</h2>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{text}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
+
+      {/* Best Sellers */}
+      <BestSellers />
 
       {/* Categories */}
       <section className="pt-16 md:pt-24" aria-labelledby="home-categories">
@@ -217,9 +232,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Best Sellers */}
-      <BestSellers />
-
       {/* Featured Products */}
       <FeaturedProducts />
 
@@ -232,11 +244,11 @@ const Home = () => {
               <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/30">
                 <Wrench className="h-6 w-6" />
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary-foreground mb-4">
+              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-ink-foreground mb-4">
                 ¿Necesitas asesoría para tu proyecto?
               </h2>
-              <p className="text-base sm:text-lg text-primary-foreground/70 mb-8 max-w-2xl mx-auto leading-relaxed">
-                Nuestro equipo de expertos está listo para ayudarte a encontrar las herramientas perfectas
+              <p className="text-base sm:text-lg text-ink-foreground/75 mb-8 max-w-2xl mx-auto leading-relaxed">
+                Escríbenos por WhatsApp o visítanos en la tienda y te ayudamos a elegir la herramienta adecuada
               </p>
               <Button size="lg" variant="secondary" asChild>
                 <Link to="/contacto">

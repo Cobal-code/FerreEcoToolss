@@ -1,267 +1,228 @@
+import { Link } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { BUSINESS_ADDRESS } from "@/data/businessLocation";
+import { LegalSection, legalLinkClass } from "@/components/LegalSection";
+import {
+  ADDRESS,
+  BUSINESS_HOURS,
+  EMAIL,
+  LEGAL_UPDATED_LABEL,
+  PHONES,
+  SELLER_LABEL,
+  SIC_URL,
+  TERMS_VERSION,
+  WHATSAPP_DISPLAY,
+} from "@/data/businessInfo";
 
 const Returns = () => {
   usePageMeta({
-    title: "Devoluciones, retracto y garantía | FerreEcoTools",
-    description: "Política de devoluciones de FerreEcoTools: derecho de retracto de 5 días hábiles, reversión del pago y garantía legal según el Estatuto del Consumidor.",
+    title: "Retracto, devoluciones y garantía | FerreEcoTools",
+    description:
+      "Derecho de retracto de 5 días hábiles, reembolso en máximo 15 días calendario, garantía legal y reversión del pago según el Estatuto del Consumidor.",
     path: "/devoluciones",
   });
+
   return (
     <div className="min-h-screen py-10 md:py-14">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-4 text-center">Política de Devoluciones</h1>
-          <p className="text-center text-muted-foreground mb-8 md:mb-10">
-            Derecho de retracto, reversión del pago y garantía según el Estatuto del Consumidor (Ley 1480 de 2011).
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-4 text-center">
+            Retracto, Devoluciones y Garantía
+          </h1>
+          <p className="text-center text-muted-foreground mb-8 md:mb-10 max-w-2xl mx-auto">
+            Aquí explicamos por separado tus derechos legales (retracto, garantía y reversión del pago, según la Ley 1480
+            de 2011 y sus modificaciones, incluida la Ley 2439 de 2024) y nuestra política comercial de devoluciones
+            voluntarias. Vendedor: {SELLER_LABEL}.
           </p>
 
-          <Card className="mb-6 border-primary/40">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">1. Derecho de Retracto (5 días hábiles)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-muted-foreground">
-              <p>
-                Por ser una compra a distancia (tienda en línea, WhatsApp o teléfono), tienes derecho a
-                retractarte de la compra, sin tener que dar explicaciones, conforme al <strong>artículo 47 de la
-                Ley 1480 de 2011</strong>.
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>
-                  <strong>Plazo:</strong> 5 días hábiles contados desde el día en que recibes el producto.
+          <nav aria-label="Contenido" className="mb-8 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+            <p className="font-semibold mb-2">Resumen</p>
+            <ul className="grid gap-1 sm:grid-cols-2">
+              <li>
+                <a className={legalLinkClass} href="#retracto">Retracto: 5 días hábiles, reembolso máx. 15 días calendario</a>
+              </li>
+              <li>
+                <a className={legalLinkClass} href="#garantia">Garantía: la del fabricante o proveedor (mínimo 1 año)</a>
+              </li>
+              <li>
+                <a className={legalLinkClass} href="#reversion">Reversión del pago: queja en 5 días hábiles</a>
+              </li>
+              <li>
+                <a className={legalLinkClass} href="#voluntaria">Devolución voluntaria: 30 días (política comercial)</a>
+              </li>
+            </ul>
+          </nav>
+
+          <LegalSection id="retracto" title="1. Derecho de retracto (derecho legal)" highlight>
+            <p>
+              Como compraste a distancia (tienda en línea, WhatsApp o teléfono), puedes retractarte de la compra sin
+              explicar el motivo (artículo 47 de la Ley 1480 de 2011).
+            </p>
+            <ul>
+              <li>
+                <strong>Plazo para retractarte:</strong> 5 días hábiles contados desde el día en que recibes el producto.
+              </li>
+              <li>
+                <strong>Cómo ejercerlo:</strong> avísanos dentro de ese plazo por WhatsApp ({WHATSAPP_DISPLAY}) o al correo{" "}
+                {EMAIL}, indicando tu nombre, el número o fecha del pedido y que deseas retractarte. Te confirmaremos la
+                recepción.
+              </li>
+              <li>
+                <strong>Tu obligación:</strong> devolver el producto por los mismos medios y en las mismas condiciones en
+                que lo recibiste (sin uso distinto de la simple revisión, con sus accesorios, manuales y empaque), y darnos
+                los datos necesarios para hacerte el reembolso (por ejemplo, la cuenta o billetera a la que debemos
+                transferir).
+              </li>
+              <li>
+                <strong>Costos de transporte de la devolución:</strong> corren por tu cuenta, como lo establece la ley.
+                También puedes entregarlo directamente en la tienda ({ADDRESS}).
+              </li>
+              <li>
+                <strong>Reembolso:</strong> te devolvemos <strong>todas las sumas pagadas</strong>, incluido el valor del
+                envío original si lo pagaste, sin descuentos ni retenciones, en un plazo máximo de{" "}
+                <strong>15 días calendario</strong> contados desde que ejerciste el retracto y cumpliste las obligaciones
+                anteriores (devolución del producto y entrega de los datos para el reembolso).
+              </li>
+            </ul>
+            <p>
+              <strong>Excepciones legales:</strong> el retracto no aplica, entre otros casos previstos en la ley, a bienes
+              confeccionados conforme a las especificaciones del consumidor o claramente personalizados, ni a bienes de
+              uso personal (por ejemplo, mascarillas, tapones u orejeras de protección auditiva) que por razones de higiene
+              no pueden devolverse una vez abiertos.
+            </p>
+          </LegalSection>
+
+          <LegalSection id="garantia" title="2. Garantía legal (derecho legal)" highlight>
+            <p>
+              Todos los productos nuevos que vendemos tienen garantía legal de calidad, idoneidad y seguridad (artículos 7
+              al 18 de la Ley 1480 de 2011). Ante ti responde {SELLER_LABEL} como vendedor, junto con el productor o
+              importador. Puedes presentar la reclamación directamente en nuestra tienda o por nuestros canales.
+            </p>
+            <ul>
+              <li>
+                <strong>Término:</strong> trasladamos la garantía que nos otorgan el fabricante o nuestro proveedor, según
+                lo indicado en el producto, su empaque o la ficha del producto; varía por producto y algunos tienen hasta{" "}
+                <strong>5 años</strong>. Si no se indica ningún término, es de <strong>1 año</strong> contado desde la
+                entrega. En ningún caso es menor a la garantía legal.
+              </li>
+              <li>
+                <strong>Cómo reclamar:</strong> escríbenos por WhatsApp o correo con tu nombre, el producto, la fecha de
+                compra y una descripción de la falla (fotos o video ayudan). No es obligatorio presentar factura: basta
+                cualquier medio que pruebe la compra. Te daremos constancia de la recepción.
+              </li>
+              <li>
+                <strong>Soluciones:</strong> primero se repara el producto sin costo para ti. Si la reparación no es posible,
+                puedes elegir el cambio por otro producto igual o de similares características, o la devolución del dinero.
+                Si después de repararlo la falla se repite, puedes pedir, a tu elección, una nueva reparación, el cambio o
+                la devolución total o parcial del precio pagado.
+              </li>
+              <li>
+                <strong>Transporte:</strong> los costos de transporte para hacer efectiva la garantía (envío del producto
+                defectuoso y regreso del producto reparado o cambiado) corren por nuestra cuenta.
+              </li>
+              <li>
+                <strong>Daños en el transporte o producto distinto:</strong> te recomendamos revisar el pedido al recibirlo y
+                avisarnos lo antes posible (idealmente dentro de las 48 horas) con fotos del producto y del empaque. Esta
+                recomendación agiliza el trámite, pero <strong>no limita ni reduce</strong> tu garantía legal.
+              </li>
+            </ul>
+            <p>
+              <strong>Cuándo no aplica:</strong> la garantía solo se puede negar en los casos que prevé la ley (fuerza
+              mayor o caso fortuito, hecho de un tercero, uso indebido del producto o no haber seguido las instrucciones de
+              instalación, uso o mantenimiento). Por ejemplo, golpes, humedad o conexión a un voltaje incorrecto solo
+              excluyen la garantía si <strong>se demuestra</strong> que esa circunstancia causó la falla; la carga de
+              probarlo es del vendedor o productor.
+            </p>
+          </LegalSection>
+
+          <LegalSection id="reversion" title="3. Reversión del pago (derecho legal)" highlight>
+            <p>
+              Aplica cuando pagaste con tarjeta de crédito, débito o cualquier otro instrumento de pago electrónico
+              (artículo 51 de la Ley 1480 de 2011 y Decreto 1074 de 2015), en estos casos:
+            </p>
+            <ul>
+              <li>Fuiste víctima de fraude o la operación no fue solicitada por ti.</li>
+              <li>El producto comprado no te fue entregado.</li>
+              <li>El producto entregado no corresponde a lo solicitado o es defectuoso.</li>
+            </ul>
+            <ol>
+              <li>
+                Presenta tu queja ante nosotros dentro de los <strong>5 días hábiles</strong> siguientes a la fecha en que
+                conociste la operación fraudulenta o no solicitada, o en que debiste recibir el producto o lo recibiste
+                defectuoso o distinto.
+              </li>
+              <li>
+                Dentro del mismo plazo, avisa a la entidad emisora del instrumento de pago (tu banco o billetera) y pide la
+                reversión. La entidad la tramita en los plazos que fija la reglamentación.
+              </li>
+              <li>Si recibiste el producto, debes devolverlo en las mismas condiciones en que lo recibiste.</li>
+            </ol>
+            <p>
+              En Villavicencio los pedidos se pagan contra entrega; si pagaste en efectivo, la reversión del pago no aplica
+              porque no hubo un instrumento electrónico, y puedes ejercer el retracto o la garantía. En los envíos
+              nacionales el pago se hace por transferencia antes del despacho; si pagaste con un instrumento electrónico
+              puedes pedir la reversión en los casos y plazos descritos arriba.
+            </p>
+          </LegalSection>
+
+          <LegalSection id="voluntaria" title="4. Devolución voluntaria (política comercial de FerreEcoTools)">
+            <p>
+              Además de tus derechos legales, aceptamos devoluciones por cambio de opinión dentro de los{" "}
+              <strong>30 días calendario</strong> siguientes a la entrega. Esta política es adicional: no reemplaza ni
+              limita el retracto, la garantía ni la reversión del pago, que se rigen por las secciones anteriores.
+            </p>
+            <ul>
+              <li>El producto debe estar sin usar, sin instalar y con su empaque, accesorios y manuales.</li>
+              <li>
+                No aplica a productos de higiene o protección personal ya abiertos, productos personalizados, ni
+                herramientas eléctricas que ya se hayan usado.
+              </li>
+              <li>
+                En la devolución voluntaria, los costos de envío (el original y el de la devolución) corren por tu cuenta y
+                no se reembolsan, salvo que el producto tenga un defecto o no corresponda a lo pedido (en ese caso aplica la
+                garantía o la reversión, sin costo para ti).
+              </li>
+              <li>Si la aprobamos, reembolsamos el valor del producto en un plazo máximo de 15 días calendario.</li>
+            </ul>
+          </LegalSection>
+
+          <LegalSection title="5. Cómo hacer cualquier solicitud">
+            <ol>
+              <li>
+                Escríbenos por WhatsApp ({WHATSAPP_DISPLAY}) o a {EMAIL} indicando qué solicitas (retracto, garantía,
+                reversión o devolución voluntaria), tu nombre, el pedido y, si aplica, fotos.
+              </li>
+              <li>Te confirmamos la recepción y te indicamos cómo entregar o enviar el producto.</li>
+              <li>Revisamos el producto y te informamos la respuesta y la solución.</li>
+              <li>Si corresponde reembolso, lo hacemos por el medio acordado dentro de los plazos indicados arriba.</li>
+            </ol>
+            <p>
+              Si no estás de acuerdo con nuestra respuesta, puedes presentar una queja o demanda ante la{" "}
+              <a href={SIC_URL} target="_blank" rel="noopener noreferrer" className={legalLinkClass}>
+                Superintendencia de Industria y Comercio (www.sic.gov.co)
+              </a>
+              . Consulta también nuestros{" "}
+              <Link to="/terminos" className={legalLinkClass}>
+                Términos y Condiciones
+              </Link>
+              .
+            </p>
+          </LegalSection>
+
+          <LegalSection title="6. Canales de atención">
+            <ul>
+              <li>WhatsApp y teléfono: {PHONES.join(" · ")}</li>
+              <li>Correo: {EMAIL}</li>
+              <li>Tienda: {ADDRESS}</li>
+              {BUSINESS_HOURS.map((h) => (
+                <li key={h.days}>
+                  {h.days}: {h.hours}
                 </li>
-                <li>
-                  <strong>Cómo ejercerlo:</strong> avísanos dentro de ese plazo por WhatsApp (+57 313 790 6406) o
-                  al correo ferreecotools@gmail.com indicando tu nombre, número de pedido y que deseas retractarte.
-                </li>
-                <li>
-                  <strong>Devolución del producto:</strong> debes devolverlo en las mismas condiciones en que lo
-                  recibiste, con sus accesorios y empaque. Los costos de transporte y demás gastos de la
-                  devolución corren por tu cuenta, como lo establece la ley.
-                </li>
-                <li>
-                  <strong>Reembolso:</strong> te devolvemos el dinero pagado, sin descuentos ni retenciones, en un
-                  plazo máximo de 30 días calendario desde el momento en que ejerces el retracto.
-                </li>
-              </ul>
-              <p>
-                Según la ley, el retracto no aplica, entre otros casos, a bienes confeccionados según
-                especificaciones del consumidor o claramente personalizados, ni a bienes de uso personal que por
-                razones de higiene no pueden devolverse una vez abiertos (por ejemplo, mascarillas o protectores
-                auditivos).
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6 border-primary/40">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">2. Reversión del Pago</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-muted-foreground">
-              <p>
-                Si pagaste con tarjeta de crédito, débito o cualquier otro instrumento de pago electrónico,
-                puedes solicitar la reversión del pago conforme al <strong>artículo 51 de la Ley 1480 de 2011</strong> y
-                el Decreto 1074 de 2015, en estos casos:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Fuiste víctima de fraude.</li>
-                <li>La operación no fue solicitada por ti.</li>
-                <li>El producto comprado no te fue entregado.</li>
-                <li>El producto entregado no corresponde a lo solicitado o es defectuoso.</li>
-              </ul>
-              <p>
-                <strong>Plazo:</strong> debes presentar la queja ante FerreEcoTools dentro de los 5 días hábiles
-                siguientes a la fecha en que tuviste noticia de la operación fraudulenta o no solicitada, o en que
-                debiste recibir el producto o lo recibiste defectuoso o distinto. Dentro del mismo plazo debes
-                avisar a la entidad emisora del instrumento de pago (tu banco o billetera digital).
-              </p>
-              <p>
-                Si la reversión procede, debes devolver el producto cuando lo hayas recibido. Para compras con pago
-                contra entrega en efectivo, la devolución del dinero se hace directamente con nosotros siguiendo
-                esta misma política.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">3. Devoluciones Voluntarias (30 días)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Además del retracto, aceptamos devoluciones dentro de los <strong>30 días</strong> posteriores a la
-                recepción del producto. Para ser elegible, el artículo debe cumplir las siguientes condiciones:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>El producto debe estar sin usar y en las mismas condiciones en que lo recibió</li>
-                <li>Debe estar en el empaque original</li>
-                <li>Debe incluir todos los accesorios y documentación</li>
-                <li>Debe proporcionar el recibo o comprobante de compra</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">4. Productos No Retornables</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Los siguientes productos no son elegibles para devoluciones voluntarias:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Productos personalizados o hechos a medida</li>
-                <li>Artículos de higiene y seguridad personal (mascarillas, guantes, etc.) una vez abiertos</li>
-                <li>Productos que hayan sido utilizados o instalados</li>
-                <li>Herramientas eléctricas que hayan sido conectadas a la corriente</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Estas exclusiones no limitan la garantía legal: si un producto presenta un defecto de calidad,
-                siempre puedes reclamarla (ver punto 8).
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">5. Proceso de Devolución</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Para iniciar una devolución, retracto o reclamo de garantía, siga estos pasos:
-              </p>
-              <div className="space-y-4">
-                <div className="flex gap-3">
-                  <Badge variant="secondary" className="h-6 min-w-6 flex items-center justify-center">1</Badge>
-                  <div>
-                    <p className="font-medium">Contáctenos</p>
-                    <p className="text-sm text-muted-foreground">
-                      Comuníquese con nuestro equipo por WhatsApp (+57 313 790 6406) o email
-                      (ferreecotools@gmail.com) indicando su número de pedido y el motivo de la devolución.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Badge variant="secondary" className="h-6 min-w-6 flex items-center justify-center">2</Badge>
-                  <div>
-                    <p className="font-medium">Autorización</p>
-                    <p className="text-sm text-muted-foreground">
-                      Le confirmaremos la recepción de su solicitud y le daremos las instrucciones para entregar
-                      o enviar el producto.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Badge variant="secondary" className="h-6 min-w-6 flex items-center justify-center">3</Badge>
-                  <div>
-                    <p className="font-medium">Empaque</p>
-                    <p className="text-sm text-muted-foreground">
-                      Empaque el producto de forma segura con todos sus componentes.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Badge variant="secondary" className="h-6 min-w-6 flex items-center justify-center">4</Badge>
-                  <div>
-                    <p className="font-medium">Entrega o envío</p>
-                    <p className="text-sm text-muted-foreground">
-                      Puede entregarlo en nuestra tienda ({BUSINESS_ADDRESS}) o enviarlo a esa dirección. Los costos
-                      de envío de devolución corren por cuenta del cliente, excepto en caso de productos defectuosos.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">6. Productos Defectuosos o Dañados</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Si recibe un producto defectuoso o dañado:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Contáctenos lo antes posible, idealmente dentro de las 48 horas siguientes a la recepción</li>
-                <li>Proporcione fotografías del producto y el empaque dañado</li>
-                <li>Cubriremos los costos de envío para la devolución</li>
-                <li>Ofreceremos la reparación, el cambio o el reembolso según lo establecido en la garantía legal</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">7. Reembolsos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Una vez que recibamos y verifiquemos su devolución:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Le notificaremos la aprobación o rechazo de su reembolso por WhatsApp o email</li>
-                <li>
-                  Si se aprueba, el reembolso se hará en un plazo máximo de 30 días calendario (en el caso del
-                  retracto, contados desde que lo ejerció)
-                </li>
-                <li>El dinero se devuelve por el mismo medio de pago o por transferencia a la cuenta que nos indique</li>
-                <li>Los costos de envío originales no son reembolsables (excepto en casos de productos defectuosos)</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">8. Garantía Legal</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Todos los productos nuevos que vendemos tienen garantía legal de calidad, idoneidad y seguridad
-                (artículos 7 al 11 de la Ley 1480 de 2011):
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>El término es el indicado por el fabricante; si no se indica, es de 1 año desde la entrega</li>
-                <li>Si el producto falla, se repara sin costo; si el defecto se repite, puede pedir el cambio o la devolución del dinero</li>
-                <li>Conserve su comprobante de compra para hacer valer la garantía</li>
-                <li>La garantía no cubre daños por mal uso, golpes, humedad o conexión a voltaje incorrecto</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">9. Contacto y Autoridad de Protección al Consumidor</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-2">
-                Para cualquier consulta sobre devoluciones, retracto, reversión del pago o garantías:
-              </p>
-              <ul className="text-muted-foreground space-y-1">
-                <li>WhatsApp: +57 313 790 6406 o +57 310 734 8281</li>
-                <li>Email: ferreecotools@gmail.com</li>
-                <li>Tienda: {BUSINESS_ADDRESS}</li>
-                <li>Horario de atención: Lunes a Viernes 9:00 - 18:00</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Si no quedas satisfecho con nuestra respuesta, puedes acudir a la{" "}
-                <a
-                  href="https://www.sic.gov.co"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-primary underline underline-offset-2"
-                >
-                  Superintendencia de Industria y Comercio (www.sic.gov.co)
-                </a>
-                .
-              </p>
-            </CardContent>
-          </Card>
+              ))}
+            </ul>
+          </LegalSection>
 
           <p className="text-sm text-muted-foreground text-center mt-10">
-            Última actualización: Noviembre 2026
+            Versión {TERMS_VERSION} · Última actualización: {LEGAL_UPDATED_LABEL}
           </p>
         </div>
       </div>

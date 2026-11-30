@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { seoPrerender } from "./vite-plugins/seoPrerender";
+import { securityHeaders } from "./vite-plugins/securityHeaders";
 
 const alias = { "@": path.resolve(__dirname, "./src") };
 
@@ -11,7 +12,7 @@ export default defineConfig({
     host: "::",
     port: 8080,
   },
-  plugins: [react(), seoPrerender(alias)],
+  plugins: [react(), seoPrerender(alias), securityHeaders()],
   build: {
     rollupOptions: {
       output: {

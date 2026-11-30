@@ -10,6 +10,12 @@ const contactEmailSchema = z.object({
   email: z.string().trim().email("Email inválido").max(200, "Email muy largo"),
   phone: z.string().trim().max(25, "Teléfono muy largo").optional(),
   message: z.string().trim().min(10, "El mensaje debe tener al menos 10 caracteres").max(2000, "El mensaje es muy largo"),
+  // Autorización de tratamiento de datos (Ley 1581): obligatoria para responder
+  consent: z.object({
+    dataTreatment: z.literal(true),
+    privacyVersion: z.string().trim().min(1).max(40),
+    source: z.string().trim().min(1).max(60),
+  }),
 });
 
 // HTML encode to prevent XSS in email content
@@ -57,7 +63,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    const { name, email, phone, message } = validationResult.data;
+    const { name, email, phone, message, consent } = validationResult.data;
+    const consentAt = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" });
     
     // Sanitize inputs for HTML email
     const safeName = htmlEncode(name);
@@ -106,6 +113,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
             <div class="field">
               <div class="field-label">💬 Mensaje</div>
               <div class="message-box">${safeMessage.replace(/\n/g, '<br>')}</div>
+            </div>
+            <div class="field" style="font-size: 12px; color: #555;">
+              Autorizó el tratamiento de datos para responder este mensaje el ${consentAt} (política versión ${htmlEncode(consent.privacyVersion)}, origen ${htmlEncode(consent.source)}). Conserva este correo como prueba de la autorización.
             </div>
           </div>
         </div>

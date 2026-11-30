@@ -18,7 +18,10 @@ All colors MUST be HSL.
     --popover-foreground: 24 10% 12%;
 
     --primary: 30 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    /* Texto sobre el naranja: casi negro (contraste 7,2:1; el blanco daba 2,5:1) */
+    --primary-foreground: 24 40% 8%;
+    /* Naranja oscuro para texto e íconos naranjas sobre fondos claros (5,4:1 sobre blanco) */
+    --primary-strong: 25 100% 35%;
 
     --secondary: 45 100% 63%;
     --secondary-foreground: 0 0% 15%;
@@ -29,12 +32,14 @@ All colors MUST be HSL.
     --accent: 45 100% 63%;
     --accent-foreground: 0 0% 15%;
 
-    --destructive: 0 84.2% 60.2%;
+    /* Rojo con texto blanco a 5,8:1 */
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 30 15% 90%;
     --input: 30 15% 88%;
-    --ring: 30 100% 50%;
+    /* Anillo de foco visible sobre blanco (4,3:1) */
+    --ring: 25 100% 40%;
 
     --radius: 0.75rem;
 
@@ -76,7 +81,8 @@ All colors MUST be HSL.
     --popover-foreground: 30 15% 94%;
 
     --primary: 30 100% 50%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 24 40% 8%;
+    --primary-strong: 30 100% 55%;
 
     --secondary: 45 100% 63%;
     --secondary-foreground: 0 0% 15%;
@@ -87,8 +93,9 @@ All colors MUST be HSL.
     --accent: 45 100% 63%;
     --accent-foreground: 0 0% 15%;
 
-    --destructive: 0 75% 58%;
-    --destructive-foreground: 0 0% 100%;
+    /* Rojo claro legible sobre fondo oscuro (4,9:1) con texto oscuro encima (4,6:1) */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 10%;
 
     --border: 24 7% 20%;
     --input: 24 7% 24%;
@@ -301,4 +308,32 @@ All colors MUST be HSL.
 /* El mapa incrustado de Google no tiene modo oscuro: se invierte conservando los tonos (calles legibles y marcador rojo) */
 .dark .map-embed {
   filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.92) saturate(0.9);
+}
+
+/* ---------- Contraste (WCAG AA) ----------
+ * En modo claro, el texto naranja usa un tono más oscuro para alcanzar 4,5:1 sobre fondos
+ * claros. Sobre las superficies oscuras fijas (.bg-ink: portada, pie y llamados) se mantiene
+ * el naranja de marca, que allí ya tiene buen contraste. */
+html:not(.dark) .text-primary,
+html:not(.dark) .hover\:text-primary:hover,
+html:not(.dark) .focus-visible\:text-primary:focus-visible,
+html:not(.dark) .group:hover .group-hover\:text-primary {
+  color: hsl(var(--primary-strong));
+}
+html:not(.dark) .bg-ink .text-primary,
+html:not(.dark) .bg-ink .hover\:text-primary:hover,
+html:not(.dark) .bg-ink .focus-visible\:text-primary:focus-visible {
+  color: hsl(var(--primary));
+}
+
+/* ---------- Impresión del comprobante de pedido ---------- */
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
 }

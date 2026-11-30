@@ -1,6 +1,6 @@
-import { Facebook, Instagram, Mail, Phone, MapPin } from "lucide-react";
+import { Facebook, Mail, Phone, MapPin, Clock } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ADDRESS, CITY, LEGAL_NAME, NIT, PAYMENT_METHODS, SIC_URL, TRADE_NAME } from "@/data/businessInfo";
+import { ADDRESS, BUSINESS_HOURS, CITY, EMAIL, LEGAL_NAME, NIT, PAYMENT_METHODS, PHONES, SIC_URL, SOCIAL_LINKS, TRADE_NAME } from "@/data/businessInfo";
 import { GOOGLE_MAPS_URL } from "@/data/businessLocation";
 
 const linkClass =
@@ -21,18 +21,26 @@ export const Footer = () => {
               FerreEcoTools
             </h3>
             <div className="space-y-3 text-sm text-ink-foreground/65">
-              <a href="tel:+573137906406" className="flex items-center gap-3 hover:text-primary transition-colors">
-                <Phone className="h-4 w-4 shrink-0 text-primary" />
-                <span>+57 313 790 6406</span>
-              </a>
-              <a href="tel:+573107348281" className="flex items-center gap-3 hover:text-primary transition-colors">
-                <Phone className="h-4 w-4 shrink-0 text-primary" />
-                <span>+57 310 734 8281</span>
-              </a>
-              <a href="mailto:ferreecotools@gmail.com" className="flex items-center gap-3 hover:text-primary transition-colors break-all">
+              {PHONES.map((phone) => (
+                <a key={phone} href={`tel:${phone.replace(/s/g, "")}`} className="flex items-center gap-3 hover:text-primary transition-colors">
+                  <Phone className="h-4 w-4 shrink-0 text-primary" />
+                  <span>{phone}</span>
+                </a>
+              ))}
+              <a href={`mailto:${EMAIL}`} className="flex items-center gap-3 hover:text-primary transition-colors break-all">
                 <Mail className="h-4 w-4 shrink-0 text-primary" />
-                <span>ferreecotools@gmail.com</span>
+                <span>{EMAIL}</span>
               </a>
+              <div className="flex items-start gap-3">
+                <Clock className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                <span className="leading-relaxed">
+                  {BUSINESS_HOURS.map((h) => (
+                    <span key={h.days} className="block">
+                      {h.days}: {h.hours}
+                    </span>
+                  ))}
+                </span>
+              </div>
               <a
                 href={GOOGLE_MAPS_URL}
                 target="_blank"
@@ -94,7 +102,7 @@ export const Footer = () => {
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-foreground/45 mb-5">Síguenos</h3>
             <div className="flex gap-3 mb-8">
               <a
-                href="https://www.facebook.com/profile.php?id=61571334246979"
+                href={SOCIAL_LINKS.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -103,14 +111,7 @@ export const Footer = () => {
                 <Facebook className="h-[18px] w-[18px]" />
               </a>
               <a
-                href="#"
-                aria-label="Instagram"
-                className={socialClass}
-              >
-                <Instagram className="h-[18px] w-[18px]" />
-              </a>
-              <a
-                href="https://www.tiktok.com/@ferreecotools"
+                href={SOCIAL_LINKS.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
@@ -122,7 +123,7 @@ export const Footer = () => {
               </a>
             </div>
             <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-foreground/45 mb-3">Métodos de Pago</h4>
-            <p className="text-xs text-ink-foreground/55 mb-2.5">Pago contra entrega con:</p>
+            <p className="text-xs text-ink-foreground/55 mb-2.5">Contra entrega en Villavicencio; transferencia en envíos nacionales:</p>
             <ul className="flex gap-2 flex-wrap" aria-label="Medios de pago aceptados">
               {PAYMENT_METHODS.map((method) => (
                 <li

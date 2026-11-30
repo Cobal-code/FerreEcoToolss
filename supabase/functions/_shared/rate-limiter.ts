@@ -1,9 +1,34 @@
 /**
- * Simple in-memory rate limiter for edge functions.
- * Uses an in-memory Map for rate limiting within a single function invocation.
- * Note: This is a best-effort rate limiter - in serverless environments,
- * state is not persisted between invocations.
+ * Límite de solicitudes para las funciones del servidor.
+ * 1) Contador en memoria (rápido, pero se reinicia con cada instancia).
+ * 2) Contador persistente en la base de datos (función hit_rate_limit), compartido entre
+ *    instancias. La clave usa un hash SHA-256 de la IP: la IP no se guarda en claro.
+ * Si la función de base de datos aún no existe, se usa solo el contador en memoria.
  */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+
+const sha256 = async (value: string) => {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+const persistentHit = async (bucket: string, maxRequests: number): Promise<boolean | null> => {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return null;
+  try {
+    const client = createClient(url, key, { auth: { persistSession: false } });
+    const { data, error } = await client.rpc("hit_rate_limit", {
+      p_bucket: bucket,
+      p_max: maxRequests,
+      p_window_seconds: RATE_LIMIT_WINDOW_MS / 1000,
+    });
+    if (error) return null;
+    return data === true;
+  } catch {
+    return null;
+  }
+};
 
 const RATE_LIMIT_WINDOW_MS = 60000; // 1 minute
 
@@ -62,7 +87,11 @@ export async function checkRateLimit(
       }
     }
     
-    const allowed = count <= maxRequests;
+    let allowed = count <= maxRequests;
+    if (allowed) {
+      const persistent = await persistentHit(`${identifier}:${await sha256(clientIp)}`, maxRequests);
+      if (persistent === false) allowed = false;
+    }
     const remaining = Math.max(0, maxRequests - count);
     const resetIn = Math.max(0, RATE_LIMIT_WINDOW_MS - (now - windowStart));
     

@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getCampaignEndDate, getTimeRemaining } from "@/utils/saleEndDate";
 import { ProductCardImage } from "@/components/ProductCardImage";
+import { formatCOP } from "@/lib/order";
 import { getProductPath } from "@/lib/seo";
 
 interface ProductCardCompactProps {
@@ -18,10 +19,10 @@ interface ProductCardCompactProps {
 const getShortTagline = (product: Product): string => {
   const taglines: Record<string, string[]> = {
     "Herramientas Eléctricas": [
-      "Potencia profesional",
-      "Rendimiento superior",
-      "Máxima eficiencia",
-      "Calidad garantizada",
+      "Para obra y taller",
+      "Rendimiento para trabajo pesado",
+      "Uso profesional y doméstico",
+      "Lista para trabajar",
     ],
     "Herramientas Manuales": [
       "Precisión y durabilidad",
@@ -38,30 +39,30 @@ const getShortTagline = (product: Product): string => {
     "Medición": [
       "Precisión exacta",
       "Medidas confiables",
-      "Calidad profesional",
+      "Para obra y taller",
       "Resultados precisos",
     ],
     "Bombas e Hidrolavadoras": [
-      "Potencia profesional",
-      "Rendimiento superior",
-      "Calidad garantizada",
-      "Máxima eficiencia",
+      "Para casa, finca y taller",
+      "Bombeo y limpieza a presión",
+      "Uso doméstico y profesional",
+      "Lista para instalar",
     ],
     "Hogar": [
       "Para tu cocina",
       "Uso diario",
-      "Calidad garantizada",
-      "Práctica y confiable",
+      "Práctica para el hogar",
+      "Fácil de limpiar",
     ],
     "Seguridad": [
-      "Protección total",
-      "Seguridad garantizada",
-      "Máxima protección",
-      "Cumple normativas",
+      "Protección personal",
+      "Para obra y taller",
+      "Equipo de protección",
+      "Uso en trabajo diario",
     ],
   };
 
-  const categoryTaglines = taglines[product.category] || ["Calidad premium"];
+  const categoryTaglines = taglines[product.category] || ["Herramienta para tu proyecto"];
   const index = product.id % categoryTaglines.length;
   return categoryTaglines[index];
 };
@@ -136,12 +137,7 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
     return () => clearInterval(timer);
   }, [campaignEndTime]);
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("es-CL", {
-      style: "currency",
-      currency: "CLP",
-    }).format(price);
-  };
+  const formatPrice = formatCOP;
 
   return (
     <Card className="group h-full flex flex-col relative overflow-hidden hover:shadow-soft-hover hover:-translate-y-1 hover:border-border">
@@ -214,34 +210,23 @@ export const ProductCardCompact = ({ product }: ProductCardCompactProps) => {
                 <span className="text-xs font-medium">Agotado</span>
               </div>
             ) : product.stock <= 5 ? (
-              <div className="flex items-center gap-1 text-orange-600 dark:text-orange-400">
+              <div className="flex items-center gap-1 text-orange-700 dark:text-orange-400">
                 <Package className="h-3.5 w-3.5" />
                 <span className="text-xs font-medium">¡Quedan {product.stock} unidades!</span>
               </div>
             ) : product.stock <= 15 ? (
-              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+              <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
                 <Package className="h-3.5 w-3.5" />
                 <span className="text-xs font-medium">Stock limitado</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+              <div className="flex items-center gap-1 text-green-700 dark:text-green-400">
                 <Package className="h-3.5 w-3.5" />
                 <span className="text-xs font-medium">En stock</span>
               </div>
             )}
           </div>
 
-          {/* Addi payment option - Only show for products over 50,000 CLP */}
-          {product.price >= 50000 && (
-            <div className="bg-[#00D54B]/[0.07] rounded-lg px-2 py-1.5 flex items-center gap-2">
-              <div className="bg-white rounded px-1.5 py-0.5 shadow-sm">
-                <span className="text-[#00D54B] font-bold text-xs tracking-tight">addi</span>
-              </div>
-              <span className="text-[11px] sm:text-xs text-muted-foreground">
-                Paga en <strong className="text-foreground">cuotas sin tarjeta</strong>
-              </span>
-            </div>
-          )}
         </div>
       </CardContent>
       <CardFooter className="px-4 pb-4 pt-1">

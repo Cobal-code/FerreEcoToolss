@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin, Move, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInView } from "@/hooks/useInView";
+import { MapPlaceholder } from "@/components/MapConsent";
+import { useMapConsent } from "@/hooks/useMapConsent";
 import { BUSINESS_ADDRESS, BUSINESS_NAME, EMBED_URL, GOOGLE_DIRECTIONS_URL } from "@/data/businessLocation";
 
 /**
@@ -16,6 +18,7 @@ export const HomeLocationMap = () => {
   const { ref: mapRef, inView } = useInView<HTMLDivElement>("400px");
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(false);
+  const { allowed: mapAllowed, allow: allowMap } = useMapConsent();
 
   // Mantiene la última referencia para comprobar toques fuera del mapa
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -73,13 +76,15 @@ export const HomeLocationMap = () => {
             className="relative h-72 bg-muted sm:h-96 lg:h-auto lg:min-h-[26rem]"
           >
             {/* Marcador de posición mientras el mapa carga */}
-            {!loaded && (
+            {mapAllowed && !loaded && (
               <div className="absolute inset-0 grid place-items-center text-muted-foreground" aria-hidden="true">
                 <MapPin className="h-8 w-8 opacity-40 motion-safe:animate-pulse" />
               </div>
             )}
 
-            {inView && (
+            {!mapAllowed && <MapPlaceholder onAllow={allowMap} />}
+
+            {mapAllowed && inView && (
               <iframe
                 title={`${BUSINESS_NAME} en Google Maps`}
                 src={EMBED_URL}
@@ -92,7 +97,7 @@ export const HomeLocationMap = () => {
             )}
 
             {/* Capa que evita capturar el desplazamiento hasta que se activa el mapa */}
-            {!active && (
+            {mapAllowed && !active && (
               <button
                 type="button"
                 onClick={() => setActive(true)}

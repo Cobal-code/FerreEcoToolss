@@ -1,4 +1,5 @@
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { checkRateLimit, createRateLimitResponse } from "../_shared/rate-limiter.ts";
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { validateCartItems, calculateTotal } from "../_shared/products.ts";
@@ -22,6 +23,7 @@ const customerInfoSchema = z.object({
 });
 
 const orderEmailRequestSchema = z.object({
+  orderRef: z.string().uuid(),
   customerInfo: customerInfoSchema,
   cart: z.array(orderItemSchema).min(1).max(50),
   total: z.number().min(0),
@@ -70,7 +72,50 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { customerInfo, cart } = validationResult.data;
+    const { orderRef, customerInfo, cart } = validationResult.data;
+    const orderCode = orderRef.replace(/-/g, "").slice(0, 8).toUpperCase();
+
+    // Un solo aviso por pedido y solo para pedidos registrados por save-cod-customer.
+    // Se "reclama" el envío de forma atómica: si ya se envió, no se repite.
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+      auth: { persistSession: false },
+    });
+    const { data: claimed, error: claimError } = await supabase
+      .from("post_purchase_customers")
+      .update({ order_email_sent_at: new Date().toISOString() })
+      .eq("order_ref", orderRef)
+      .is("order_email_sent_at", null)
+      .select("id, privacy_policy_version, terms_version, marketing_consent_at");
+
+    const migrationMissing = claimError && (claimError.code === "42703" || claimError.code === "PGRST204");
+    if (claimError && !migrationMissing) {
+      console.error("Order claim error:", claimError);
+      throw new Error("Order lookup failed");
+    }
+    let consentInfo: { privacy_policy_version: string | null; terms_version: string | null; marketing_consent_at: string | null } | null = null;
+    if (!migrationMissing) {
+      if (!claimed || claimed.length === 0) {
+        const { data: existing } = await supabase
+          .from("post_purchase_customers")
+          .select("id, order_email_sent_at")
+          .eq("order_ref", orderRef)
+          .maybeSingle();
+        if (existing?.order_email_sent_at) {
+          // Ya se avisó a la tienda de este pedido: respuesta idempotente
+          return new Response(JSON.stringify({ success: true, duplicate: true }), {
+            status: 200,
+            headers: { "Content-Type": "application/json", ...corsHeaders },
+          });
+        }
+        return new Response(JSON.stringify({ success: false, error: "Pedido no encontrado." }), {
+          status: 404,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
+      }
+      consentInfo = claimed[0];
+    } else {
+      console.warn("Faltan columnas de pedidos: aplica la migración 20261129090000");
+    }
 
     // Validate cart items with server-side prices (prevents price manipulation)
     const validatedCart = validateCartItems(cart.map(item => ({ 
@@ -104,7 +149,7 @@ const handler = async (req: Request): Promise<Response> => {
       notes: customerInfo.notes ? htmlEncode(customerInfo.notes) : undefined,
     };
 
-    console.log("Processing order email for:", safeCustomerInfo.fullName, "Total:", serverTotal);
+    console.log("Processing order email", orderCode, "Total productos:", serverTotal);
 
     // Formatear precio en pesos colombianos
     const formatPrice = (price: number) => {
@@ -150,7 +195,7 @@ const handler = async (req: Request): Promise<Response> => {
         <body>
           <div class="container">
             <div class="header">
-              <h1>🛒 Nuevo Pedido - Pago Contra Entrega</h1>
+              <h1>🛒 Nuevo Pedido ${orderCode} - Pago Contra Entrega</h1>
             </div>
             
             <div class="content">
@@ -193,8 +238,12 @@ const handler = async (req: Request): Promise<Response> => {
                   <tbody>
                     ${productsList}
                     <tr class="total-row">
-                      <td colspan="3" style="padding: 15px; text-align: right;">TOTAL A PAGAR:</td>
+                      <td colspan="3" style="padding: 15px; text-align: right;">TOTAL PRODUCTOS:</td>
                       <td style="padding: 15px; text-align: right; color: #4CAF50;">${formatPrice(serverTotal)}</td>
+                    </tr>
+                    <tr>
+                      <td colspan="3" style="padding: 10px; text-align: right;">Transporte:</td>
+                      <td style="padding: 10px; text-align: right;">POR COTIZAR</td>
                     </tr>
                   </tbody>
                 </table>
@@ -203,7 +252,13 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="section" style="background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107;">
                 <strong>💰 Método de Pago:</strong> Contra Entrega (COD)
                 <br>
-                <small>El cliente pagará ${formatPrice(serverTotal)} al momento de recibir el pedido.</small>
+                <small><strong>Acción:</strong> cotizar el transporte e informar al cliente por WhatsApp el valor, el plazo y el total final (${formatPrice(serverTotal)} + transporte). Despachar solo con su aceptación.</small>
+              </div>
+
+              <div class="section" style="font-size: 12px; color: #555;">
+                <strong>Autorizaciones:</strong>
+                datos personales y términos aceptados (política ${htmlEncode(consentInfo?.privacy_policy_version ?? "sin registro")}, términos ${htmlEncode(consentInfo?.terms_version ?? "sin registro")}).
+                Ofertas por WhatsApp: ${consentInfo?.marketing_consent_at ? "SÍ autorizadas" : "NO autorizadas — no enviar publicidad"}.
               </div>
             </div>
 
@@ -226,7 +281,7 @@ const handler = async (req: Request): Promise<Response> => {
       body: JSON.stringify({
         from: "FerreEcoTools Pedidos <onboarding@resend.dev>",
         to: ["ferreecotools@gmail.com"],
-        subject: `Nuevo Pedido COD - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)}`,
+        subject: `Pedido ${orderCode} COD - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)} + transporte`,
         html: emailHtml,
       }),
     });
@@ -234,6 +289,10 @@ const handler = async (req: Request): Promise<Response> => {
     if (!emailResponse.ok) {
       const errorData = await emailResponse.text();
       console.error("Resend API error:", errorData);
+      // Libera el pedido para que el reintento del cliente vuelva a intentar el aviso
+      if (!migrationMissing) {
+        await supabase.from("post_purchase_customers").update({ order_email_sent_at: null }).eq("order_ref", orderRef);
+      }
       throw new Error("Email service error");
     }
 

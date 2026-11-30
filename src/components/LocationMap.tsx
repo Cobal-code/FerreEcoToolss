@@ -3,8 +3,12 @@ import { Button } from "@/components/ui/button";
 import { MapPin, ExternalLink, Clock, Phone } from "lucide-react";
 
 import { BUSINESS_ADDRESS, BUSINESS_NAME, EMBED_URL, GOOGLE_MAPS_URL } from "@/data/businessLocation";
+import { MapPlaceholder } from "@/components/MapConsent";
+import { useMapConsent } from "@/hooks/useMapConsent";
+import { BUSINESS_HOURS, PHONES } from "@/data/businessInfo";
 
 export const LocationMap = () => {
+  const { allowed: mapAllowed, allow: allowMap } = useMapConsent();
   return (
     <section className="py-12 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -36,8 +40,11 @@ export const LocationMap = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-sm mb-1">Teléfono</h3>
-                    <p className="text-sm text-muted-foreground">+57 313 790 6406</p>
-                    <p className="text-sm text-muted-foreground">+57 310 734 8281</p>
+                    {PHONES.map((phone) => (
+                      <p key={phone} className="text-sm text-muted-foreground">
+                        {phone}
+                      </p>
+                    ))}
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -46,21 +53,28 @@ export const LocationMap = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-sm mb-1">Horario</h3>
-                    <p className="text-sm text-muted-foreground">Lun-Vie: 9:00-18:00</p>
-                    <p className="text-sm text-muted-foreground">Sáb: 9:00-14:00</p>
+                    {BUSINESS_HOURS.map((h) => (
+                      <p key={h.days} className="text-sm text-muted-foreground">
+                        {h.days}: {h.hours}
+                      </p>
+                    ))}
                   </div>
                 </div>
               </div>
 
               <div className="relative w-full h-[350px] bg-muted">
-                <iframe
-                  title={`${BUSINESS_NAME} en Google Maps`}
-                  src={EMBED_URL}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full border-0"
-                />
+                {mapAllowed ? (
+                  <iframe
+                    title={`${BUSINESS_NAME} en Google Maps`}
+                    src={EMBED_URL}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="absolute inset-0 w-full h-full border-0"
+                  />
+                ) : (
+                  <MapPlaceholder onAllow={allowMap} />
+                )}
                 {/* Permanent business name label overlay */}
                 <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 max-w-[92%]">
                   <div className="flex items-center gap-2 rounded-full bg-card/95 backdrop-blur border-2 border-primary/40 shadow-lg px-4 py-2">

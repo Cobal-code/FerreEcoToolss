@@ -1,184 +1,232 @@
+import { Link } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LegalSection, legalLinkClass } from "@/components/LegalSection";
+import {
+  ADDRESS,
+  CITY,
+  EMAIL,
+  LEGAL_NAME,
+  LEGAL_UPDATED_LABEL,
+  NIT,
+  PHONES,
+  PRIVACY_VERSION,
+  TRADE_NAME,
+  WHATSAPP_DISPLAY,
+} from "@/data/businessInfo";
 
 const Privacy = () => {
   usePageMeta({
-    title: "Política de Privacidad | FerreEcoTools",
-    description: "Cómo FerreEcoTools recolecta, usa y protege tus datos personales conforme a la Ley 1581 de 2012 de protección de datos en Colombia.",
+    title: "Política de Tratamiento de Datos Personales | FerreEcoTools",
+    description:
+      "Política de tratamiento de datos personales de FerreEcoTools (Ley 1581 de 2012): qué datos usamos, para qué, con quién los compartimos y cómo ejercer tus derechos.",
     path: "/privacidad",
   });
+
   return (
     <div className="min-h-screen py-10 md:py-14">
       <div className="container mx-auto px-4">
         <div className="max-w-4xl mx-auto">
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-8 md:mb-10 text-center">Política de Privacidad</h1>
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-4 text-center">
+            Política de Tratamiento de Datos Personales
+          </h1>
+          <p className="text-center text-muted-foreground mb-8 md:mb-10 max-w-2xl mx-auto">
+            Conforme a la Ley 1581 de 2012, el Decreto 1074 de 2015 (que incorpora el Decreto 1377 de 2013) y demás
+            normas aplicables en Colombia.
+          </p>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">1. Información que Recopilamos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                En FerreEcoTools recopilamos la siguiente información:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Información de contacto:</strong> nombre, dirección de correo electrónico, número de teléfono</li>
-                <li><strong>Información de envío:</strong> dirección de entrega, ciudad, código postal</li>
-                <li><strong>Información de pago:</strong> detalles de transacciones (procesados de forma segura)</li>
-                <li><strong>Información de navegación:</strong> dirección IP, tipo de navegador, páginas visitadas</li>
-              </ul>
-            </CardContent>
-          </Card>
+          <LegalSection id="responsable" title="1. Responsable del tratamiento">
+            <ul>
+              <li>
+                <strong>Responsable:</strong> {LEGAL_NAME ?? TRADE_NAME}
+                {NIT ? `, NIT ${NIT}` : ""}, que opera la tienda {TRADE_NAME}.
+              </li>
+              <li>
+                <strong>Domicilio y dirección:</strong> {ADDRESS} ({CITY}).
+              </li>
+              <li>
+                <strong>Canales para consultas y reclamos:</strong> correo {EMAIL}, WhatsApp {WHATSAPP_DISPLAY}, teléfonos{" "}
+                {PHONES.join(" · ")}, o por escrito en la tienda.
+              </li>
+              <li>
+                <strong>Persona encargada de atender consultas y reclamos:</strong> el titular del comercio, a través de los
+                canales anteriores.
+              </li>
+            </ul>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">2. Cómo Utilizamos su Información</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Utilizamos la información recopilada para:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Procesar y gestionar sus pedidos</li>
-                <li>Comunicarnos con usted sobre su pedido y nuestros servicios</li>
-                <li>Mejorar nuestro sitio web y experiencia de usuario</li>
-                <li>Enviar información promocional (con su consentimiento)</li>
-                <li>Prevenir fraudes y proteger la seguridad</li>
-                <li>Cumplir con obligaciones legales</li>
-              </ul>
-            </CardContent>
-          </Card>
+          <LegalSection id="datos" title="2. Qué datos tratamos y para qué">
+            <p>Solo recolectamos los datos que tú nos das en estos formularios y canales:</p>
+            <ul>
+              <li>
+                <strong>Pedido con pago contra entrega:</strong> nombre, teléfono, dirección, departamento, ciudad, notas de
+                entrega y productos pedidos. Finalidades: confirmar el pedido y el valor del transporte, coordinar la entrega
+                y el pago, atender retracto, garantías y reclamos, y cumplir obligaciones legales, contables y tributarias.
+                El teléfono y la dirección se guardan cifrados.
+              </li>
+              <li>
+                <strong>Pedido por WhatsApp:</strong> el contenido del carrito que tú envías desde tu WhatsApp, tu número y
+                los mensajes de la conversación, para las mismas finalidades del pedido.
+              </li>
+              <li>
+                <strong>Formulario de contacto:</strong> nombre, correo, teléfono (opcional) y mensaje, para responder tu
+                solicitud.
+              </li>
+              <li>
+                <strong>Reseñas:</strong> nombre que decides mostrar, calificación, comentario y fotos que subes, para
+                publicarlas en la ficha del producto después de revisarlas.
+              </li>
+              <li>
+                <strong>Promociones por WhatsApp (opcional):</strong> solo si marcas la casilla correspondiente, usamos tu
+                teléfono y los productos comprados para enviarte ofertas o un beneficio relacionado con tu compra. Puedes
+                negarte sin que afecte tu compra.
+              </li>
+              <li>
+                <strong>Datos técnicos:</strong> al visitar el sitio, los proveedores de alojamiento y del servidor reciben
+                la dirección IP y datos del navegador para entregar las páginas, prevenir abusos (límites de envíos) y
+                mantener la seguridad. No usamos herramientas de analítica ni publicidad.
+              </li>
+            </ul>
+            <p>
+              No solicitamos datos sensibles ni datos de menores de edad. El sitio no está dirigido a menores de 18 años.
+            </p>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">3. Compartir Información</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                No vendemos ni alquilamos su información personal. Podemos compartir información con:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Proveedores de servicios:</strong> empresas de envío, procesadores de pago</li>
-                <li><strong>Autoridades legales:</strong> cuando sea requerido por ley</li>
-                <li><strong>Socios comerciales:</strong> solo con su consentimiento explícito</li>
-              </ul>
-            </CardContent>
-          </Card>
+          <LegalSection id="autorizacion" title="3. Autorización">
+            <p>
+              Antes de enviar un pedido o un mensaje te pedimos tu autorización para tratar los datos con las finalidades
+              descritas, mediante una casilla que debes marcar tú. La autorización para promociones es independiente,
+              aparece sin marcar y es opcional. Guardamos evidencia de cada autorización (fecha, finalidad y versión de esta
+              política) junto con el pedido.
+            </p>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">4. Cookies y Tecnologías Similares</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Utilizamos cookies para mejorar su experiencia:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li><strong>Cookies esenciales:</strong> necesarias para el funcionamiento del sitio</li>
-                <li><strong>Cookies de rendimiento:</strong> nos ayudan a entender cómo se usa el sitio</li>
-                <li><strong>Cookies de funcionalidad:</strong> recuerdan sus preferencias</li>
-                <li><strong>Cookies de marketing:</strong> personalizan el contenido (con su consentimiento)</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Puede configurar su navegador para rechazar cookies, aunque esto puede afectar
-                la funcionalidad del sitio.
-              </p>
-            </CardContent>
-          </Card>
+          <LegalSection id="terceros" title="4. Con quién compartimos los datos">
+            <p>No vendemos ni alquilamos datos personales. Intervienen estos terceros, solo en lo necesario:</p>
+            <ul>
+              <li>
+                <strong>Supabase</strong> (base de datos y funciones del servidor): almacena pedidos, autorizaciones,
+                reseñas y fotos de reseñas.
+              </li>
+              <li>
+                <strong>Resend</strong> (envío de correos): transmite la notificación de pedidos y mensajes de contacto al
+                correo de la tienda.
+              </li>
+              <li>
+                <strong>Google</strong>: el correo de la tienda (Gmail) recibe esas notificaciones; además, el sitio carga
+                tipografías de Google Fonts y, solo si decides abrirlo, el mapa de Google Maps.
+              </li>
+              <li>
+                <strong>WhatsApp (Meta)</strong>: cuando eliges confirmar o hablar por WhatsApp, la conversación se rige
+                también por las condiciones de WhatsApp.
+              </li>
+              <li>
+                <strong>Cloudflare</strong>: alojamiento y entrega del sitio web.
+              </li>
+              <li>
+                <strong>Transportadoras</strong>: reciben nombre, teléfono, dirección y ciudad para entregar el pedido.
+              </li>
+              <li>
+                <strong>Autoridades</strong>: cuando lo exija la ley o una orden judicial.
+              </li>
+            </ul>
+            <p>
+              Algunos de estos proveedores pueden almacenar o procesar datos fuera de Colombia. Al autorizar el
+              tratamiento aceptas esta transmisión o transferencia, que se hace con proveedores que ofrecen medidas de
+              seguridad adecuadas.
+            </p>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">5. Seguridad de Datos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Implementamos medidas de seguridad técnicas y organizativas para proteger su información
-                contra acceso no autorizado, alteración, divulgación o destrucción. Sin embargo, ningún
-                método de transmisión por Internet es 100% seguro.
-              </p>
-            </CardContent>
-          </Card>
+          <LegalSection id="almacenamiento" title="5. Almacenamiento en tu navegador y cookies">
+            <p>El sitio no usa cookies de analítica, publicidad ni seguimiento. Solo guarda en tu propio navegador:</p>
+            <ul>
+              <li>
+                <strong>Carrito de compras</strong> (almacenamiento local), para que no pierdas los productos al navegar.
+              </li>
+              <li>
+                <strong>Tema claro u oscuro</strong> que elegiste.
+              </li>
+              <li>
+                <strong>Tu decisión sobre el mapa</strong>, si eliges cargar Google Maps. El mapa es un servicio de Google
+                que puede usar sus propias cookies; por eso no se carga hasta que lo pides.
+              </li>
+            </ul>
+            <p>Puedes borrar estos datos desde la configuración de tu navegador en cualquier momento.</p>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">6. Sus Derechos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-4">
-                Usted tiene derecho a:
-              </p>
-              <ul className="list-disc pl-6 text-muted-foreground space-y-2">
-                <li>Acceder a su información personal</li>
-                <li>Corregir datos inexactos</li>
-                <li>Solicitar la eliminación de sus datos</li>
-                <li>Oponerse al procesamiento de sus datos</li>
-                <li>Retirar su consentimiento en cualquier momento</li>
-                <li>Solicitar la portabilidad de sus datos</li>
-              </ul>
-              <p className="text-muted-foreground mt-4">
-                Para ejercer estos derechos, contáctenos a través de los medios proporcionados.
-              </p>
-            </CardContent>
-          </Card>
+          <LegalSection id="derechos" title="6. Tus derechos">
+            <p>Como titular de los datos puedes:</p>
+            <ul>
+              <li>Conocer, actualizar y rectificar tus datos.</li>
+              <li>Pedir prueba de la autorización que nos diste.</li>
+              <li>Ser informado sobre el uso que hemos dado a tus datos.</li>
+              <li>Revocar la autorización y pedir la supresión de tus datos cuando no exista un deber legal o contractual de conservarlos.</li>
+              <li>Acceder gratuitamente a tus datos.</li>
+              <li>
+                Presentar quejas ante la Superintendencia de Industria y Comercio, después de haber agotado el trámite de
+                consulta o reclamo ante nosotros.
+              </li>
+            </ul>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">7. Retención de Datos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Conservamos su información personal solo durante el tiempo necesario para cumplir con
-                los fines establecidos en esta política, a menos que la ley requiera o permita un
-                período de retención más largo.
-              </p>
-            </CardContent>
-          </Card>
+          <LegalSection id="procedimiento" title="7. Cómo consultar, reclamar o revocar">
+            <ol>
+              <li>
+                Envía tu solicitud a {EMAIL} o por WhatsApp ({WHATSAPP_DISPLAY}) con tu nombre, número de identificación o
+                el teléfono usado en el pedido, la descripción de lo que pides (consulta, actualización, rectificación,
+                supresión o revocatoria) y un medio de respuesta.
+              </li>
+              <li>
+                <strong>Consultas:</strong> respondemos en máximo <strong>10 días hábiles</strong> desde que la recibimos.
+                Si no es posible, te informamos los motivos y la fecha de respuesta, que no superará 5 días hábiles
+                adicionales.
+              </li>
+              <li>
+                <strong>Reclamos</strong> (corrección, actualización, supresión o incumplimiento): respondemos en máximo{" "}
+                <strong>15 días hábiles</strong> desde el día siguiente a su recepción. Si no es posible, te informamos los
+                motivos y la fecha de respuesta, que no superará 8 días hábiles adicionales. Si el reclamo está incompleto,
+                te pedimos completarlo dentro de los 5 días siguientes; si pasan 2 meses sin que lo completes, se entiende
+                desistido.
+              </li>
+              <li>
+                <strong>Dejar de recibir promociones:</strong> responde “NO” al mensaje de WhatsApp o escríbenos por
+                cualquiera de los canales. Lo aplicamos sin costo y sin afectar tus pedidos.
+              </li>
+            </ol>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">8. Menores de Edad</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Nuestros servicios no están dirigidos a menores de 18 años. No recopilamos
-                intencionalmente información de menores. Si descubrimos que hemos recopilado
-                información de un menor, la eliminaremos de inmediato.
-              </p>
-            </CardContent>
-          </Card>
+          <LegalSection id="conservacion" title="8. Conservación y seguridad">
+            <ul>
+              <li>
+                Datos de pedidos: durante la relación comercial, el término de la garantía y los plazos que exigen las
+                normas contables, tributarias y comerciales.
+              </li>
+              <li>Autorizaciones: mientras se conserven los datos que respaldan, para poder demostrarlas.</li>
+              <li>Promociones: hasta que revoques la autorización.</li>
+              <li>Mensajes de contacto: el tiempo necesario para atender tu solicitud y sus seguimientos.</li>
+              <li>Reseñas: mientras estén publicadas o hasta que pidas retirarlas.</li>
+            </ul>
+            <p>
+              Aplicamos medidas como cifrado del teléfono y la dirección, acceso restringido a la base de datos solo desde
+              el servidor, conexiones cifradas (HTTPS) y límites contra envíos automatizados. Ninguna medida elimina por
+              completo el riesgo, por lo que revisamos y mejoramos estos controles.
+            </p>
+          </LegalSection>
 
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">9. Cambios a esta Política</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">
-                Podemos actualizar esta política de privacidad periódicamente. Le notificaremos
-                sobre cambios significativos publicando la nueva política en esta página y
-                actualizando la fecha de "última actualización".
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg md:text-xl">10. Contacto</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground mb-2">
-                Si tiene preguntas sobre esta política de privacidad, contáctenos:
-              </p>
-              <ul className="text-muted-foreground space-y-1">
-                <li>Email: ferreecotools@gmail.com</li>
-                <li>Teléfono: +57 313 790 6406</li>
-                <li>Teléfono: +57 310 734 8281</li>
-                <li>Dirección: Villavicencio, Meta, Colombia</li>
-              </ul>
-            </CardContent>
-          </Card>
+          <LegalSection id="vigencia" title="9. Vigencia y cambios">
+            <p>
+              Esta política rige desde su publicación. Si hacemos cambios sustanciales (por ejemplo, en las finalidades o
+              en el responsable), los publicaremos en esta página con la nueva versión y fecha y, cuando corresponda, te
+              pediremos una nueva autorización. Los datos se tratan mientras sea necesario para las finalidades descritas.
+              Consulta también nuestros{" "}
+              <Link to="/terminos" className={legalLinkClass}>
+                Términos y Condiciones
+              </Link>
+              .
+            </p>
+          </LegalSection>
 
           <p className="text-sm text-muted-foreground text-center mt-10">
-            Última actualización: Enero 2025
+            Versión {PRIVACY_VERSION} · Última actualización: {LEGAL_UPDATED_LABEL}
           </p>
         </div>
       </div>

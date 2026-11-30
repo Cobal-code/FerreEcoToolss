@@ -29,7 +29,20 @@ const relatedProductSchema = z.object({
   category: z.string().trim().min(1).max(100),
 });
 
+// Autorización de tratamiento de datos (obligatoria) y aceptación de términos del pedido
+const consentSchema = z.object({
+  dataTreatment: z.literal(true),
+  termsAccepted: z.literal(true),
+  marketing: z.boolean(),
+  privacyVersion: z.string().trim().min(1).max(40),
+  termsVersion: z.string().trim().min(1).max(40),
+  source: z.string().trim().min(1).max(60),
+});
+
 const requestBodySchema = z.object({
+  // Identificador generado por el navegador: el mismo pedido reintentado no se duplica
+  orderRef: z.string().uuid(),
+  consent: consentSchema,
   customerData: customerDataSchema,
   cart: z.array(cartItemSchema).min(1).max(50),
   relatedProducts: z.array(relatedProductSchema).max(20),
@@ -97,7 +110,9 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { customerData, cart, relatedProducts } = validationResult.data;
+    const { orderRef, consent, customerData, cart, relatedProducts } = validationResult.data;
+    // La publicidad solo se activa con la casilla opcional marcada por la persona
+    const marketingOptIn = consent.marketing === true && customerData.acceptsPromotions === true;
 
     // Validate cart items with server-side prices (prevents price manipulation)
     const validatedCart = validateCartItems(cart.map(item => ({ 
@@ -125,7 +140,7 @@ const handler = async (req: Request): Promise<Response> => {
       phone: customerData.phone, // Already validated by regex in schema
       address: htmlEncode(customerData.address),
       city: htmlEncode(customerData.city),
-      acceptsPromotions: customerData.acceptsPromotions,
+      acceptsPromotions: marketingOptIn,
     };
     
     // Encrypt sensitive PII data before storage
@@ -138,19 +153,57 @@ const handler = async (req: Request): Promise<Response> => {
     // phone/address and hijack promotional WhatsApp messages. Since we
     // cannot verify identity without auth, each submission is treated as
     // a distinct record. Deduplication for analytics can be done offline.
-    const { data: newCustomer, error: customerError } = await supabase
+    const now = new Date().toISOString();
+    const baseRecord = {
+      full_name: sanitizedCustomerData.fullName,
+      city: sanitizedCustomerData.city,
+      accepts_promotions: sanitizedCustomerData.acceptsPromotions,
+      phone_encrypted: encryptedPhone,
+      address_encrypted: encryptedAddress,
+    };
+    const consentRecord = {
+      order_ref: orderRef,
+      data_consent_at: now,
+      terms_accepted_at: now,
+      privacy_policy_version: consent.privacyVersion,
+      terms_version: consent.termsVersion,
+      consent_source: consent.source,
+      marketing_consent_at: marketingOptIn ? now : null,
+      order_subtotal: calculateTotal(validatedCart),
+    };
+
+    let { data: newCustomer, error: customerError } = await supabase
       .from("post_purchase_customers")
-      .insert({
-        full_name: sanitizedCustomerData.fullName,
-        city: sanitizedCustomerData.city,
-        accepts_promotions: sanitizedCustomerData.acceptsPromotions,
-        phone_encrypted: encryptedPhone,
-        address_encrypted: encryptedAddress,
-      })
+      .insert({ ...baseRecord, ...consentRecord })
       .select("id")
       .single();
 
-    if (customerError) {
+    // Pedido repetido (doble clic o reintento): se devuelve el registro existente sin duplicar
+    if (customerError?.code === "23505") {
+      const { data: existing } = await supabase
+        .from("post_purchase_customers")
+        .select("id")
+        .eq("order_ref", orderRef)
+        .single();
+      if (existing) {
+        return new Response(JSON.stringify({ success: true, customerId: existing.id, duplicate: true, promotions: [] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        });
+      }
+    }
+
+    // Base de datos sin la migración de autorizaciones: se guarda sin esas columnas
+    if (customerError && (customerError.code === "42703" || customerError.code === "PGRST204")) {
+      console.warn("Faltan columnas de autorización: aplica la migración 20261129090000");
+      ({ data: newCustomer, error: customerError } = await supabase
+        .from("post_purchase_customers")
+        .insert(baseRecord)
+        .select("id")
+        .single());
+    }
+
+    if (customerError || !newCustomer) {
       console.error("Error creating customer:", customerError);
       throw new Error("Failed to create customer record");
     }

@@ -1,17 +1,18 @@
+import { WHATSAPP_NUMBER } from "@/data/businessInfo";
+
 const WhatsAppFloatingButton = () => {
   const handleClick = () => {
     const message = encodeURIComponent(
       "¡Hola FerreEcoTools! Estoy interesado en sus productos y quisiera más información."
     );
-    const phoneNumber = "573137906406";
-    window.open(`https://wa.me/${phoneNumber}?text=${message}`, "_blank");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener,noreferrer");
   };
 
   return (
     <button
       onClick={handleClick}
       aria-label="Contactar por WhatsApp"
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-[transform,background-color,box-shadow] duration-300 hover:scale-110 hover:bg-[#20BA5A] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-16 md:w-16"
+      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#1A9E4B] text-white shadow-lg print:hidden transition-[transform,background-color,box-shadow] duration-300 hover:scale-110 hover:bg-[#168A41] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A9E4B] focus-visible:ring-offset-2 md:h-16 md:w-16"
     >
       <svg
         viewBox="0 0 32 32"
