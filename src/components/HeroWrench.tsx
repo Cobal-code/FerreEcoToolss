@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { products } from "@/data/products";
 import { HERO_SPRITE } from "@/data/heroSprite";
 import { buildWrench, COMPACT_WRENCH, DESKTOP_WRENCH, type WrenchCell } from "@/lib/wrenchShape";
@@ -14,8 +14,10 @@ import { getProductPath } from "@/lib/seo";
  * - Reposo: solo fotografías (un único sprite de 24 KB, sin textos ni precios).
  * - Ratón: al pasar el cursor (o enfocar con teclado) el recuadro crece con `transform`,
  *   sube de capa y se ilumina con un borde; los demás no se mueven (cero layout shift).
- * - Táctil: un toque amplía el recuadro (también se puede deslizar el dedo para recorrerlos);
- *   tocar de nuevo el recuadro ampliado abre el producto. No depende de :hover.
+ * - Táctil: el primer toque sobre una miniatura la amplía (y cierra la anterior); un segundo toque
+ *   sobre la misma miniatura, mientras sigue activa, abre el producto. Se decide con la miniatura
+ *   que estaba activa AL EMPEZAR el toque, así un leve movimiento del dedo no la da por activa.
+ *   Deslizar (para desplazar la página o recorrer la llave) nunca abre productos. No depende de :hover.
  * - La foto grande (400 px) solo se descarga al interactuar con el recuadro.
  */
 
@@ -38,6 +40,8 @@ const shuffle = <T,>(items: T[]): T[] => {
 };
 
 const ACTIVE_MS = 5000;
+/** Distancia a partir de la cual un toque se considera deslizamiento */
+const TAP_SLOP_PX = 10;
 
 interface TileViewProps {
   tile: Tile;
@@ -168,7 +172,10 @@ export const HeroWrench = ({ children }: HeroWrenchProps) => {
   }, [tiles]);
   const primaryCount = useMemo(() => tiles.filter((t) => t.primaryPos >= 0).length, [tiles]);
 
+  const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
+  // Toque en curso: posición inicial, miniatura activa al empezar y si el dedo se deslizó
+  const touch = useRef<{ x: number; y: number; activeAtStart: number | null; moved: boolean } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const pointerType = useRef<string>("mouse");
   const activeRef = useRef<number | null>(null);
@@ -212,26 +219,54 @@ export const HeroWrench = ({ children }: HeroWrenchProps) => {
 
   const handleClick = useCallback(
     (event: React.MouseEvent, index: number) => {
-      // Táctil: el primer toque amplía; un segundo toque sobre el mismo recuadro abre el producto
+      // Ratón y teclado: el enlace abre el producto normalmente
       if (pointerType.current !== "touch") return;
-      if (activeRef.current !== index) {
-        event.preventDefault();
+      // Táctil: la navegación se decide aquí (un solo evento por toque)
+      event.preventDefault();
+      const gesture = touch.current;
+      touch.current = null;
+      if (gesture?.moved) return; // fue un deslizamiento, no un toque
+      const activeAtStart = gesture ? gesture.activeAtStart : activeRef.current;
+      if (activeAtStart === index) {
+        deactivate();
+        navigate(getProductPath(tiles[index].product));
+      } else {
         activate(index);
       }
     },
-    [activate],
+    [activate, deactivate, navigate, tiles],
   );
 
-  const handlePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+  const tileUnderFinger = (x: number, y: number) => {
+    if (!gridRef.current) return undefined;
+    const rect = gridRef.current.getBoundingClientRect();
+    const col = Math.floor(((x - rect.left) / rect.width) * shape.cols);
+    const row = Math.floor(((y - rect.top) / rect.height) * shape.rows);
+    return tileAt.get(row * 1000 + col);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     pointerType.current = event.pointerType;
-    // Recorrer con el dedo: se selecciona el recuadro que hay bajo el dedo según la cuadrícula
-    if (event.type === "pointermove" && event.pointerType === "touch" && gridRef.current) {
-      const rect = gridRef.current.getBoundingClientRect();
-      const col = Math.floor(((event.clientX - rect.left) / rect.width) * shape.cols);
-      const row = Math.floor(((event.clientY - rect.top) / rect.height) * shape.rows);
-      const index = tileAt.get(row * 1000 + col);
+    if (event.pointerType !== "touch") return;
+    touch.current = { x: event.clientX, y: event.clientY, activeAtStart: activeRef.current, moved: false };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "touch" || !touch.current) return;
+    const dx = event.clientX - touch.current.x;
+    const dy = event.clientY - touch.current.y;
+    if (!touch.current.moved && Math.hypot(dx, dy) < TAP_SLOP_PX) return;
+    touch.current.moved = true;
+    // Deslizar en horizontal recorre la llave ampliando la miniatura bajo el dedo (sin navegar)
+    if (Math.abs(dx) > Math.abs(dy)) {
+      const index = tileUnderFinger(event.clientX, event.clientY);
       if (index !== undefined && index !== activeRef.current) activate(index);
     }
+  };
+
+  // El navegador cancela el toque cuando empieza a desplazar la página: no habrá navegación
+  const handlePointerCancel = () => {
+    if (touch.current) touch.current.moved = true;
   };
 
   // Teclado: un único punto de tabulación; las flechas recorren los productos
@@ -267,8 +302,13 @@ export const HeroWrench = ({ children }: HeroWrenchProps) => {
       aria-label="Productos de la tienda"
       className={`relative mx-auto w-full ${isDesktop ? "max-w-[42rem]" : "max-w-[30rem]"}`}
       onKeyDown={handleKeyDown}
-      onPointerDown={handlePointer}
-      onPointerMove={handlePointer}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerCancel={handlePointerCancel}
+      onClick={(event) => {
+        // Tocar un hueco de la llave (fuera de las miniaturas) también cierra la selección
+        if (!(event.target as HTMLElement).closest("[data-wrench-tile]")) deactivate();
+      }}
     >
       {/* Resplandor tras la llave */}
       <div

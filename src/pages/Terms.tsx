@@ -107,12 +107,20 @@ const Terms = () => {
                 <strong>Villavicencio:</strong> envío gratis, entrega en un plazo de 24 horas y pago contra entrega.
               </li>
               <li>
-                <strong>Resto del país:</strong> solo cobramos el valor que cobre la transportadora, sin recargos. Lo
-                cotizamos en sus plataformas según la ciudad y el tamaño del pedido y te informamos por WhatsApp o llamada
-                el valor aproximado y el total. El pedido solo se
-                despacha si aceptas ese valor; si no lo aceptas, se cancela sin costo. Despachamos en un plazo de 24 horas
-                desde que se confirma el pedido y el tiempo de entrega depende de la transportadora. Si se retrasa, te
-                mantendremos informado; seguimos siendo responsables ante ti por la entrega.
+                <strong>Resto del país:</strong> el valor del envío se calcula con nuestra tabla de tarifas según el
+                municipio o zona de destino y el peso y tamaño del paquete (considerando las cantidades y el embalaje).
+                Cuando hay tarifa para tu pedido, el envío y el total aparecen antes de confirmar y ese es el valor que se
+                cobra: queda fijo para tu pedido aunque la tabla cambie después.
+              </li>
+              <li>
+                <strong>Cotización manual:</strong> para destinos especiales, productos voluminosos o pedidos fuera de los
+                rangos de la tabla, te informamos por WhatsApp o llamada el valor del envío y el total antes de despachar. El
+                pedido solo se despacha si aceptas ese valor; si no lo aceptas, se cancela sin costo.
+              </li>
+              <li>
+                Despachamos en un plazo de 24 horas desde que se confirma el pedido (y el pago, en envíos nacionales); el
+                tiempo de entrega depende de la transportadora. Si se retrasa, te mantendremos informado; seguimos siendo
+                responsables ante ti por la entrega.
               </li>
             </ul>
           </LegalSection>

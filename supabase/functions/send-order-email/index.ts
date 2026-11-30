@@ -86,14 +86,22 @@ const handler = async (req: Request): Promise<Response> => {
       .update({ order_email_sent_at: new Date().toISOString() })
       .eq("order_ref", orderRef)
       .is("order_email_sent_at", null)
-      .select("id, privacy_policy_version, terms_version, marketing_consent_at");
+      .select("id, privacy_policy_version, terms_version, marketing_consent_at, shipping_method, shipping_cost, shipping_details, order_total");
 
     const migrationMissing = claimError && (claimError.code === "42703" || claimError.code === "PGRST204");
     if (claimError && !migrationMissing) {
       console.error("Order claim error:", claimError);
       throw new Error("Order lookup failed");
     }
-    let consentInfo: { privacy_policy_version: string | null; terms_version: string | null; marketing_consent_at: string | null } | null = null;
+    let consentInfo: {
+      privacy_policy_version: string | null;
+      terms_version: string | null;
+      marketing_consent_at: string | null;
+      shipping_method: string | null;
+      shipping_cost: number | null;
+      shipping_details: { configVersion?: string; zoneName?: string; billableKg?: number; reason?: string } | null;
+      order_total: number | null;
+    } | null = null;
     if (!migrationMissing) {
       if (!claimed || claimed.length === 0) {
         const { data: existing } = await supabase
@@ -142,7 +150,13 @@ const handler = async (req: Request): Promise<Response> => {
     const serverTotal = calculateTotal(validatedCart);
 
     // Sanitize all user inputs
-    const isCod = isCodCityName(customerInfo.city);
+    // El envío sale del pedido guardado (calculado por el servidor), no del navegador
+    const shippingMethod = consentInfo?.shipping_method ?? (isCodCityName(customerInfo.city) ? "gratis_local" : "cotizacion_manual");
+    const isCod = shippingMethod === "gratis_local";
+    const isRated = shippingMethod === "tarifa" && consentInfo?.shipping_cost != null;
+    const shippingCost = isRated ? consentInfo!.shipping_cost! : 0;
+    const grandTotal = serverTotal + shippingCost;
+    const details = consentInfo?.shipping_details;
     const safeCustomerInfo = {
       fullName: htmlEncode(customerInfo.fullName),
       phone: htmlEncode(customerInfo.phone),
@@ -245,8 +259,9 @@ const handler = async (req: Request): Promise<Response> => {
                     </tr>
                     <tr>
                       <td colspan="3" style="padding: 10px; text-align: right;">Transporte:</td>
-                      <td style="padding: 10px; text-align: right;">${isCod ? "GRATIS" : "POR COTIZAR"}</td>
+                      <td style="padding: 10px; text-align: right;">${isCod ? "GRATIS" : isRated ? formatPrice(shippingCost) : "POR COTIZAR"}</td>
                     </tr>
+                    ${isCod || isRated ? `<tr class="total-row"><td colspan="3" style="padding: 15px; text-align: right;">TOTAL A COBRAR:</td><td style="padding: 15px; text-align: right;">${formatPrice(grandTotal)}</td></tr>` : ""}
                   </tbody>
                 </table>
               </div>
@@ -254,6 +269,8 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="section" style="background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107;">
                 ${isCod
                   ? `<strong>💰 Pedido en Villavicencio:</strong> pago contra entrega, envío gratis, entrega en 24 horas.<br><small><strong>Acción:</strong> confirmar por WhatsApp y entregar. Total a cobrar: ${formatPrice(serverTotal)}.</small>`
+                  : isRated
+                  ? `<strong>🚚 Pedido nacional con tarifa:</strong> envío ${formatPrice(shippingCost)} (tabla ${htmlEncode(details?.configVersion ?? "")}, ${htmlEncode(details?.zoneName ?? "")}, ${details?.billableKg ?? ""} kg a cobrar). Sin pago contra entrega.<br><small><strong>Acción:</strong> enviar al cliente por WhatsApp los datos para la transferencia de ${formatPrice(grandTotal)} y despachar al confirmar el pago.</small>`
                   : `<strong>📦 Solicitud de cotización (envío nacional):</strong> no hay pago contra entrega.<br><small><strong>Acción:</strong> cotizar el envío con la transportadora, informar al cliente por WhatsApp el valor aproximado y el total (${formatPrice(serverTotal)} + envío), acordar el pago por transferencia y despachar solo con su aceptación.</small>`}
               </div>
 
@@ -285,6 +302,8 @@ const handler = async (req: Request): Promise<Response> => {
         to: ["ferreecotools@gmail.com"],
         subject: isCod
           ? `Pedido ${orderCode} Villavicencio (contra entrega) - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)}`
+          : isRated
+          ? `Pedido ${orderCode} envío nacional - ${safeCustomerInfo.fullName} - ${formatPrice(grandTotal)} (envío incluido)`
           : `Cotización ${orderCode} envío nacional - ${safeCustomerInfo.fullName} - ${formatPrice(serverTotal)} + envío`,
         html: emailHtml,
       }),

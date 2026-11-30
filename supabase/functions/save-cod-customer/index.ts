@@ -5,7 +5,8 @@ import { checkRateLimit, createRateLimitResponse } from "../_shared/rate-limiter
 import { getCorsHeaders, handleCorsPreflightRequest } from "../_shared/cors.ts";
 import { validateCartItems, calculateTotal } from "../_shared/products.ts";
 import { encryptPII } from "../_shared/encryption.ts";
-import { isCodCityName, ORDER_CONSENT_PURPOSES, ORDER_CONSENT_TEXTS } from "../_shared/consent.ts";
+import { ORDER_CONSENT_PURPOSES, ORDER_CONSENT_TEXTS } from "../_shared/consent.ts";
+import { parseDestination, quoteShipping, requestTypeFor } from "../_shared/shipping.ts";
 
 // Input validation schemas
 const cartItemSchema = z.object({
@@ -59,6 +60,13 @@ const requestBodySchema = z.object({
   customerData: customerDataSchema,
   cart: z.array(cartItemSchema).min(1).max(50),
   relatedProducts: z.array(relatedProductSchema).max(20),
+  // Envío que vio la persona; el servidor lo recalcula y debe coincidir
+  shipping: z
+    .object({
+      method: z.enum(["gratis_local", "tarifa", "cotizacion_manual"]),
+      cost: z.number().int().min(0).nullable(),
+    })
+    .optional(),
 });
 
 // HTML encode to prevent XSS in any data that might be used in HTML contexts
@@ -123,11 +131,27 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { orderRef, consent, customerData, cart, relatedProducts } = validationResult.data;
+    const { orderRef, consent, customerData, cart, relatedProducts, shipping: shownShipping } = validationResult.data;
     // Comprar no suscribe a publicidad: esa autorización se da aparte (función order-consent)
     const marketingOptIn = false;
-    // El servidor decide si es pedido definitivo (Villavicencio) o solicitud de cotización
-    const requestType = isCodCityName(customerData.city) ? "pedido" : "cotizacion";
+    // Envío calculado en el servidor con las mismas reglas que la web (ver _shared/shipping.ts)
+    const shippingQuote = quoteShipping(
+      cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+      parseDestination(customerData.city),
+    );
+    if (shownShipping && (shownShipping.method !== shippingQuote.method || shownShipping.cost !== shippingQuote.cost)) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          code: "shipping_changed",
+          error: "El valor del envío cambió. Recarga la página para ver el total actualizado.",
+          shipping: shippingQuote,
+        }),
+        { status: 409, headers: { "Content-Type": "application/json", ...corsHeaders } },
+      );
+    }
+    // Pedido definitivo si el envío se conoce (gratis o tarifa); si no, solicitud de cotización
+    const requestType = requestTypeFor(shippingQuote);
     // Evidencia: el texto se toma de la versión publicada en el servidor, nunca del navegador
     const consentText =
       ORDER_CONSENT_TEXTS[consent.textVersion] ??
@@ -199,6 +223,11 @@ const handler = async (req: Request): Promise<Response> => {
       order_subtotal: calculateTotal(validatedCart),
       request_type: requestType,
       consent_text_version: consent.textVersion,
+      // Envío aplicado: queda fijo para este pedido aunque cambien las tarifas
+      shipping_method: shippingQuote.method,
+      shipping_cost: shippingQuote.cost,
+      shipping_details: shippingQuote,
+      order_total: shippingQuote.cost === null ? null : calculateTotal(validatedCart) + shippingQuote.cost,
     };
 
     // 1. Evidencia de la autorización, ligada a la confirmación de este pedido
@@ -325,6 +354,7 @@ const handler = async (req: Request): Promise<Response> => {
         success: true,
         customerId,
         requestType,
+        shipping: shippingQuote,
         promotions,
         message: acceptsPromotions
           ? "Cliente guardado con promoción generada"

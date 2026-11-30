@@ -5,12 +5,22 @@ import { Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft, ArrowRight } from "lucide-react";
 import { getWebpSrc } from "@/lib/imageSrc";
 import { getProductPath } from "@/lib/seo";
-import { buildOrderSummary, formatCOP, SHIPPING_NOTE } from "@/lib/order";
+import { buildOrderSummary, formatCOP } from "@/lib/order";
+import { orderTotal, quoteShipping, shippingExplanation, shippingLabel } from "@/lib/shipping";
+import { DestinationPicker } from "@/components/DestinationPicker";
+import { setShippingDestination, useShippingDestination } from "@/hooks/useShippingDestination";
 
 const Cart = () => {
   const { cart, removeFromCart, updateQuantity } = useCart();
   const navigate = useNavigate();
   const summary = buildOrderSummary(cart);
+  const destination = useShippingDestination();
+  // Se recalcula al cambiar destino, productos o cantidades
+  const quote = quoteShipping(
+    cart.map((i) => ({ id: i.id, quantity: i.quantity })),
+    destination.city ? destination : null,
+  );
+  const total = orderTotal(summary.subtotal, quote);
   const formatPrice = formatCOP;
 
   if (cart.length === 0) {
@@ -189,17 +199,19 @@ const Cart = () => {
                     <span className="tabular-nums">−{formatPrice(summary.savings)}</span>
                   </div>
                 )}
-                <div className="flex justify-between gap-4 text-muted-foreground">
-                  <span>Transporte</span>
-                  <span className="text-right font-medium text-foreground">Gratis en Villavicencio · nacional según transportadora</span>
+                <div className="rounded-xl border border-border bg-muted/40 p-3">
+                  <p className="mb-2 text-sm font-semibold text-foreground">Destino del envío</p>
+                  <DestinationPicker value={destination} onChange={setShippingDestination} />
                 </div>
-                <div className="border-t border-dashed border-border pt-4 mt-4 flex items-baseline justify-between gap-3">
-                  <span className="font-semibold text-base">Total productos</span>
-                  <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(summary.subtotal)}</span>
+                <div className="flex justify-between gap-4 text-muted-foreground" aria-live="polite">
+                  <span>Envío</span>
+                  <span className="text-right font-medium text-foreground tabular-nums">{shippingLabel(quote)}</span>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {SHIPPING_NOTE}
-                </p>
+                <div className="border-t border-dashed border-border pt-4 mt-4 flex items-baseline justify-between gap-3" aria-live="polite">
+                  <span className="font-semibold text-base">{total !== null ? "Total" : "Total productos"}</span>
+                  <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatPrice(total ?? summary.subtotal)}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{shippingExplanation(quote)}</p>
               </div>
 
               <Button
@@ -212,7 +224,7 @@ const Cart = () => {
               </Button>
 
               <p className="text-xs text-muted-foreground text-center mt-4 leading-relaxed">
-                Pago contra entrega en Villavicencio; envíos a toda Colombia. Antes de confirmar podrás revisar el pedido, los{" "}
+                Envío gratis y pago contra entrega en Villavicencio; envíos a toda Colombia. Antes de confirmar podrás revisar el pedido, los{" "}
                 <Link to="/terminos" className="underline underline-offset-2 hover:text-foreground">términos</Link> y la{" "}
                 <Link to="/privacidad" className="underline underline-offset-2 hover:text-foreground">política de datos</Link>.
               </p>

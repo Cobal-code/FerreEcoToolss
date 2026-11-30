@@ -19,8 +19,10 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { colombianDepartments } from "@/data/colombianLocations";
 import { products } from "@/data/products";
-import { buildOrderSummary, formatCOP, saveLastOrder, shippingNoteFor, shortOrderCode } from "@/lib/order";
-import { EMAIL, isCodCity, LEGAL_NAME, PAYMENT_METHODS, PRIVACY_VERSION, TERMS_VERSION, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from "@/data/businessInfo";
+import { buildOrderSummary, formatCOP, saveLastOrder, shortOrderCode } from "@/lib/order";
+import { orderTotal, quoteShipping, requestTypeFor, shippingExplanation, shippingLabel, type ShippingQuote } from "@/lib/shipping";
+import { setShippingDestination, useShippingDestination } from "@/hooks/useShippingDestination";
+import { EMAIL, LEGAL_NAME, PAYMENT_METHODS, PRIVACY_VERSION, TERMS_VERSION, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from "@/data/businessInfo";
 import { ORDER_CONSENT_VERSION } from "@/lib/consent";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
@@ -81,27 +83,46 @@ const Checkout = () => {
   const orderRef = useRef(newOrderRef());
 
   const summary = buildOrderSummary(cart);
+  const savedDestination = useShippingDestination();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { fullName: "", phone: "", address: "", department: "", city: "", notes: "", consent: false, website: "" },
+    // El destino elegido en el carrito llega ya seleccionado
+    defaultValues: {
+      fullName: "",
+      phone: "",
+      address: "",
+      department: savedDestination.department,
+      city: savedDestination.city,
+      notes: "",
+      consent: false,
+      website: "",
+    },
   });
 
   const selectedDepartment = form.watch("department");
   const city = form.watch("city");
-  const destinationKnown = Boolean(city);
-  const codCity = destinationKnown && isCodCity(city);
-  const requestType: "pedido" | "cotizacion" = !destinationKnown || codCity ? "pedido" : "cotizacion";
 
+  // Envío: se recalcula al cambiar destino, productos o cantidades
+  const items = cart.map((i) => ({ id: i.id, quantity: i.quantity }));
+  const quote = quoteShipping(items, city ? { department: selectedDepartment, city } : null);
+  const total = orderTotal(summary.subtotal, quote);
+  const requestType = requestTypeFor(quote);
+
+  const prevDepartment = useRef(selectedDepartment);
   useEffect(() => {
-    if (selectedDepartment) {
-      const dept = colombianDepartments.find((d) => d.name === selectedDepartment);
-      setAvailableCities(dept?.cities || []);
+    const dept = colombianDepartments.find((d) => d.name === selectedDepartment);
+    setAvailableCities(dept?.cities || []);
+    // Solo se borra la ciudad si cambió el departamento (no al llegar desde el carrito)
+    if (prevDepartment.current !== selectedDepartment) {
+      prevDepartment.current = selectedDepartment;
       form.setValue("city", "");
-    } else {
-      setAvailableCities([]);
     }
   }, [selectedDepartment, form]);
+
+  useEffect(() => {
+    setShippingDestination({ department: selectedDepartment, city });
+  }, [selectedDepartment, city]);
 
   const buildCustomer = (values: FormValues) => ({
     fullName: values.fullName.trim(),
@@ -125,7 +146,8 @@ const Checkout = () => {
     setIsSubmitting(true);
 
     const customer = buildCustomer(values);
-    const type = isCodCity(values.city) ? "pedido" : "cotizacion";
+    const orderQuote = quoteShipping(items, { department: values.department, city: values.city });
+    const type = requestTypeFor(orderQuote);
     const cartWithCategory = cart.map((item) => ({
       id: item.id,
       name: item.name,
@@ -143,9 +165,12 @@ const Checkout = () => {
           consent: { ...consentPayload, source: type === "pedido" ? "checkout_pedido" : "checkout_cotizacion" },
           cart: cartWithCategory,
           relatedProducts: [],
+          // El servidor recalcula el envío y rechaza el pedido si no coincide con lo mostrado
+          shipping: { method: orderQuote.method, cost: orderQuote.cost },
         },
       });
       if (saved.error || saved.data?.success === false) throw saved.error ?? new Error(saved.data?.error);
+      const savedQuote: ShippingQuote = saved.data?.shipping ?? orderQuote;
 
       // 2. Avisar a la tienda (el servidor solo envía un aviso por pedido)
       const emailed = await supabase.functions.invoke("send-order-email", {
@@ -165,6 +190,8 @@ const Checkout = () => {
         requestType: type,
         customer,
         summary,
+        shipping: savedQuote,
+        total: orderTotal(summary.subtotal, savedQuote),
         termsVersion: TERMS_VERSION,
         privacyVersion: PRIVACY_VERSION,
         consentTextVersion: ORDER_CONSENT_VERSION,
@@ -175,7 +202,8 @@ const Checkout = () => {
       console.error("Error al registrar el pedido:", error);
       toast({
         title: type === "pedido" ? "No pudimos registrar tu pedido" : "No pudimos registrar tu solicitud",
-        description: "No se confirmó nada. Tus datos y tu carrito siguen aquí: inténtalo de nuevo o usa WhatsApp.",
+        description:
+          "No se confirmó nada. Tus datos y tu carrito siguen aquí: inténtalo de nuevo o usa WhatsApp. Si el valor del envío cambió, recarga la página para verlo actualizado.",
         variant: "destructive",
       });
     } finally {
@@ -194,7 +222,9 @@ const Checkout = () => {
     if (tab) tab.opener = null;
 
     const customer = buildCustomer(values);
-    const type = isCodCity(values.city) ? "pedido" : "cotizacion";
+    const waQuote = quoteShipping(items, { department: values.department, city: values.city });
+    const type = requestTypeFor(waQuote);
+    const waTotal = orderTotal(summary.subtotal, waQuote);
     const code = shortOrderCode(orderRef.current);
     let message = `Hola FerreEcoTools, ${type === "pedido" ? "quiero hacer este pedido" : "quiero cotizar el envío de este pedido"} (ref. ${code}):\n\n`;
     message += "*PRODUCTOS*\n";
@@ -203,7 +233,10 @@ const Checkout = () => {
     });
     message += `\nProductos: ${formatCOP(summary.subtotal)}\n`;
     if (summary.savings > 0) message += `Ahorro en ofertas (incluido): ${formatCOP(summary.savings)}\n`;
-    message += type === "pedido" ? "Envío: gratis (Villavicencio), pago contra entrega\n" : "Envío: por cotizar con la transportadora\n";
+    if (waQuote.method === "gratis_local") message += "Envío: gratis (Villavicencio), pago contra entrega\n";
+    else if (waQuote.method === "tarifa") message += `Envío: ${formatCOP(waQuote.cost)} (tarifa ${waQuote.configVersion}), pago por transferencia\n`;
+    else message += "Envío: por cotizar con la transportadora\n";
+    if (waTotal !== null) message += `*Total: ${formatCOP(waTotal)}*\n`;
     message += `\n*ENTREGA*\n${customer.fullName}\n${customer.phone}\n${customer.address}, ${customer.city}\n`;
     if (customer.notes) message += `Notas: ${customer.notes}\n`;
     message += `\nAcepté los Términos (versión ${TERMS_VERSION}) y autoricé el tratamiento de mis datos para gestionar este pedido (versión ${ORDER_CONSENT_VERSION}).`;
@@ -245,8 +278,8 @@ const Checkout = () => {
       <div className="container mx-auto px-4">
         <h1 className="font-display text-3xl md:text-4xl font-extrabold mb-2 text-center">Finaliza tu pedido</h1>
         <p className="text-center text-muted-foreground mb-6 md:mb-8 max-w-2xl mx-auto">
-          Sin crear cuenta. En Villavicencio el envío es gratis y pagas al recibir; para el resto del país te enviamos la
-          cotización del envío antes de despachar.
+          Sin crear cuenta. En Villavicencio el envío es gratis y pagas al recibir; para el resto del país el envío se
+          calcula según el destino, el peso y el tamaño del paquete.
         </p>
 
         <Form {...form}>
@@ -527,9 +560,7 @@ const Checkout = () => {
                     )}
                     <div className="flex justify-between gap-4">
                       <dt className="text-muted-foreground">Envío</dt>
-                      <dd className="text-right font-medium">
-                        {!destinationKnown ? "Elige la ciudad" : codCity ? "Gratis" : "Por cotizar con la transportadora"}
-                      </dd>
+                      <dd className="text-right font-medium tabular-nums">{shippingLabel(quote)}</dd>
                     </div>
                   </dl>
 
@@ -537,17 +568,23 @@ const Checkout = () => {
 
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold text-base">
-                      {codCity ? "Total a pagar al recibir" : destinationKnown ? "Total productos (sin envío)" : "Total productos"}
+                      {quote.method === "gratis_local"
+                        ? "Total a pagar al recibir"
+                        : quote.method === "tarifa"
+                          ? "Total a pagar"
+                          : city
+                            ? "Total productos (sin envío)"
+                            : "Total productos"}
                     </span>
-                    <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">{formatCOP(summary.subtotal)}</span>
+                    <span className="font-display text-2xl font-extrabold tracking-tight tabular-nums">
+                      {formatCOP(total ?? summary.subtotal)}
+                    </span>
                   </div>
 
                   <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-3 text-xs text-muted-foreground leading-relaxed">
                     <Truck className="h-4 w-4 shrink-0 text-primary mt-0.5" aria-hidden="true" />
                     <p>
-                      {destinationKnown
-                        ? shippingNoteFor(codCity)
-                        : "Elige tu ciudad para ver el envío y la forma de pago."}{" "}
+                      {shippingExplanation(quote)}{" "}
                       Medios de pago: {PAYMENT_METHODS.join(", ")} (efectivo solo en Villavicencio).
                     </p>
                   </div>
@@ -612,7 +649,9 @@ const Checkout = () => {
                     </Button>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {requestType === "pedido"
-                        ? "Al confirmar registramos tu pedido y te escribimos por WhatsApp para coordinar la entrega."
+                        ? quote.method === "tarifa"
+                          ? "Al confirmar registramos tu pedido con este total y te enviamos por WhatsApp los datos para la transferencia."
+                          : "Al confirmar registramos tu pedido y te escribimos por WhatsApp para coordinar la entrega."
                         : "Es una solicitud: no es una compra definitiva hasta que aceptes el valor del envío que te enviaremos."}{" "}
                       Referencia: {shortOrderCode(orderRef.current)}.
                     </p>

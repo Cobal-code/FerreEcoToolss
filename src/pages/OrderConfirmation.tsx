@@ -8,7 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2, Printer, MessageCircle, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { formatCOP, readLastOrder, shippingNoteFor, shortOrderCode } from "@/lib/order";
+import { formatCOP, readLastOrder, shortOrderCode } from "@/lib/order";
+import { shippingExplanation, shippingLabel } from "@/lib/shipping";
 import { SELLER_LABEL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from "@/data/businessInfo";
 
 /** Comprobante del pedido enviado: imprimible o guardable como PDF desde el navegador */
@@ -55,6 +56,9 @@ const OrderConfirmation = () => {
   const code = shortOrderCode(order.orderRef);
   const date = new Date(order.createdAt).toLocaleString("es-CO", { timeZone: "America/Bogota" });
   const isQuote = order.requestType === "cotizacion";
+  // Comprobantes guardados antes del cálculo automático no traen el envío
+  const shipping = order.shipping ?? (isQuote ? { method: "cotizacion_manual" as const, cost: null, reason: "tarifas_pendientes" as const } : { method: "gratis_local" as const, cost: 0 as const });
+  const isLocal = shipping.method === "gratis_local";
   const waText = encodeURIComponent(
     isQuote
       ? `Hola FerreEcoTools, envié la solicitud ${code} y quiero la cotización del envío.`
@@ -83,8 +87,10 @@ const OrderConfirmation = () => {
               <p className="text-muted-foreground">
                 {isQuote
                   ? `Te escribiremos por WhatsApp al ${order.customer.phone} con el valor aproximado del envío y el total. Todavía no es una compra definitiva: solo despachamos cuando aceptes ese valor y se acuerde el pago por transferencia.`
-                  : `Te escribiremos por WhatsApp al ${order.customer.phone} para coordinar la entrega.`}{" "}
-                {shippingNoteFor(!isQuote)}
+                  : isLocal
+                    ? `Te escribiremos por WhatsApp al ${order.customer.phone} para coordinar la entrega.`
+                    : `Te escribiremos por WhatsApp al ${order.customer.phone} con los datos para la transferencia; despachamos cuando se confirme el pago.`}{" "}
+                {shippingExplanation(shipping)}
               </p>
             </div>
 
@@ -111,12 +117,18 @@ const OrderConfirmation = () => {
                 <dd className="font-semibold tabular-nums">{formatCOP(order.summary.subtotal)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Transporte</dt>
-                <dd>{isQuote ? "Por cotizar" : "Gratis"}</dd>
+                <dt>Envío</dt>
+                <dd className="tabular-nums">{shippingLabel(shipping)}</dd>
               </div>
+              {order.total != null && (
+                <div className="flex justify-between border-t border-border pt-1.5">
+                  <dt className="font-semibold">Total</dt>
+                  <dd className="font-semibold tabular-nums">{formatCOP(order.total)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt>Pago</dt>
-                <dd>{isQuote ? "Transferencia, tras acordar el envío" : "Contra entrega"}</dd>
+                <dd>{isLocal ? "Contra entrega" : isQuote ? "Transferencia, tras acordar el envío" : "Transferencia antes del despacho"}</dd>
               </div>
             </dl>
 
