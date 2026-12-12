@@ -59,4 +59,9 @@ export const PRODUCT_SLUGS: Record<number, string> = {
   53: "esmeriladora-angular-4-1-2-1250w-truper",
   54: "tijera-de-aviacion-10-total",
   55: "remachadora-manual-total",
+  56: "ventilador-de-pedestal-16-corona",
+  57: "registro-ducha-de-bola-1-2-slim-gerfor",
+  58: "candado-serie-sueca-124-70-yale",
+  59: "candado-con-alarma-110-db",
+  60: "candado-de-disco-con-alarma-kihuu",
 };

@@ -69,8 +69,8 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Sujeción: "Herramientas de sujeción: hombre solo, alicates y pinzas de presión Truper y Stanley. Compra en FerreEcoTools, Villavicencio.",
   Medición: "Herramientas de medición: flexómetros, plomadas y transportadores digitales. Compra en FerreEcoTools con envíos a toda Colombia.",
   Seguridad:
-    "Elementos de seguridad industrial: caretas para soldar, gafas, cascos, guantes y protección auditiva. FerreEcoTools, Villavicencio.",
-  Hogar: "Electrodomésticos para el hogar como licuadoras de vaso de vidrio. Compra en FerreEcoTools, Villavicencio, con envíos a toda Colombia.",
+    "Seguridad industrial y antirrobo: caretas para soldar, gafas, cascos, guantes, candados Yale y candados con alarma. FerreEcoTools, Villavicencio.",
+  Hogar: "Para el hogar: licuadoras, ventiladores de pedestal Corona y registros de ducha Gerfor. Compra en FerreEcoTools, Villavicencio, con envíos a toda Colombia.",
 };
 
 export const getCategoryTitle = (category: string): string => `${category} | ${SITE_NAME}`;

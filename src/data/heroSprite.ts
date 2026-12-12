@@ -2,10 +2,10 @@
 // Posicion de la miniatura de cada producto dentro de public/images/hero/hero-sprite.jpg.
 
 export const HERO_SPRITE = {
-  url: "/images/hero/hero-sprite.jpg?v=76816ce2",
+  url: "/images/hero/hero-sprite.jpg?v=205fa871",
   cell: 48,
   cols: 8,
-  rows: 6,
+  rows: 7,
   /** id de producto -> posicion (indice) dentro del sprite */
   index: {
   1: 0,
@@ -54,5 +54,10 @@ export const HERO_SPRITE = {
   53: 43,
   54: 44,
   55: 45,
+  56: 46,
+  57: 47,
+  58: 48,
+  59: 49,
+  60: 50,
   } as Record<number, number>,
 };

@@ -34,8 +34,8 @@ import { Product } from "@/contexts/CartContext";
  * - "Bombas e Hidrolavadoras"
  * - "Sujeción"           (pinzas de presión, remachadoras, fijación)
  * - "Medición"
- * - "Seguridad"          (incluye caretas y gafas para soldar)
- * - "Hogar"              (pequeños electrodomésticos)
+ * - "Seguridad"          (incluye caretas y gafas para soldar, candados y alarmas)
+ * - "Hogar"              (pequeños electrodomésticos, ventiladores y grifería)
  *
  * Al agregar o cambiar productos, actualiza también
  * supabase/functions/_shared/products.ts (validación de precios del pedido).
@@ -1961,6 +1961,176 @@ Remachadora manual para **remaches pop** en lámina, aluminio y carpintería met
 | Remaches compatibles | 2,4 mm, 3,2 mm, 4,0 mm y 4,8 mm |
 
 > Producto nuevo en empaque original.`,
+    stock: 10
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PRODUCTOS INCORPORADOS DESDE Downloads/adjuntos (diciembre 2026)
+  // Precios sugeridos según referencias de tiendas colombianas en Google: revisar antes de confirmar.
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: 56,
+    name: "Ventilador de Pedestal 16\" Negro 50W, Corona",
+    price: 155000,
+    shortDescription: "Ventilador de pie de 16\" y 50W con oscilación horizontal, ajuste vertical del cabezal, selector de velocidades y pedestal de altura ajustable.",
+    category: "Hogar",
+    image: "/images/productos/ventilador-corona-16-l72822-1.jpg",
+    images: [
+      "/images/productos/ventilador-corona-16-l72822-1.jpg",
+      "/images/productos/ventilador-corona-16-l72822-2.jpg",
+    ],
+    description: `## CORONA Ref. L72822
+Ventilador de pedestal de **16 pulgadas** para refrescar habitaciones, salas y oficinas.
+
+### Especificaciones
+| Dato | Valor |
+| Marca | **CORONA** |
+| Referencia | L72822 |
+| Tamaño | **16"** |
+| Potencia | **50 W** |
+| Color | Negro |
+| Garantía | 1 año (según empaque) |
+
+### Características
+* Oscilación horizontal y ajuste vertical del cabezal
+* Selector de velocidades
+* Pedestal con altura ajustable
+* Base en cruz para piso
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 57,
+    name: "Registro Ducha de Bola 1/2\" Slim, Gerfor",
+    price: 52000,
+    shortDescription: "Registro de bola de 1/2\" línea Slim para controlar el paso de agua de la ducha. Manija de palanca y canopla con acabado cromado.",
+    category: "Hogar",
+    image: "/images/productos/registro-ducha-slim-gerfor-1.jpg",
+    images: [
+      "/images/productos/registro-ducha-slim-gerfor-1.jpg",
+      "/images/productos/registro-ducha-slim-gerfor-2.jpg",
+      "/images/productos/registro-ducha-slim-gerfor-3.jpg",
+      "/images/productos/registro-ducha-slim-gerfor-4.jpg",
+    ],
+    description: `## GERFOR Registro Ducha Slim
+Registro de **paso de bola** para empotrar, que abre y cierra el agua de la ducha con un cuarto de vuelta de la manija.
+
+### Especificaciones
+| Dato | Valor |
+| Marca | **GERFOR** |
+| Línea | Slim |
+| Tipo | Registro de bola para ducha |
+| Conexión | **1/2"** |
+| Presión de trabajo | 689 kPa (100 PSI), según ficha técnica Gerfor |
+| Acabado | Cromado |
+| Garantía | 30 años, garantía integral (según empaque) |
+
+### Incluye
+* Cuerpo del registro
+* Manija de palanca
+* Canopla
+* Protector plástico
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 58,
+    name: "Candado Serie Sueca 124-70 Anticizalla, Yale",
+    price: 145000,
+    shortDescription: "Candado tipo sueco de 70 mm para cortinas metálicas, rejas y portones. Gancho de acero endurecido, protección antisegueta y anticizalla, y cilindro de 5 pines.",
+    category: "Seguridad",
+    image: "/images/productos/candado-yale-sueca-124-70-1.jpg",
+    images: [
+      "/images/productos/candado-yale-sueca-124-70-1.jpg",
+    ],
+    description: `## YALE Serie Sueca 124-70
+Candado de **alta seguridad** con gancho protegido, pensado para cortinas metálicas, rejas y portones.
+
+### Especificaciones
+| Dato | Valor |
+| Marca | **YALE** |
+| Serie | Sueca 124 |
+| Ancho | **70 mm** |
+| Gancho | Acero endurecido |
+| Protección | Antisegueta y anticizalla |
+| Cilindro | **5 pines** |
+| Uso | Resistente a la intemperie |
+
+### Incluye
+* Candado
+* Llaves
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 59,
+    name: "Candado con Alarma 110 dB Antirrobo, Arco 10 mm",
+    price: 49000,
+    shortDescription: "Candado con alarma de 110 dB que se activa con el movimiento o la vibración. Arco de 10 mm; también funciona como candado normal. Incluye 12 baterías.",
+    category: "Seguridad",
+    image: "/images/productos/candado-alarma-110db-dt233-1.jpg",
+    images: [
+      "/images/productos/candado-alarma-110db-dt233-1.jpg",
+      "/images/productos/candado-alarma-110db-dt233-2.jpg",
+      "/images/productos/candado-alarma-110db-dt233-3.jpg",
+    ],
+    description: `## Candado con alarma DT-233
+Candado antirrobo con **alarma de 110 dB** para motos, bicicletas, rejas y portones.
+
+### Especificaciones
+| Dato | Valor |
+| Referencia | DT-233 |
+| Alarma | **110 dB** |
+| Sensor | Movimiento y vibración |
+| Arco | **10 mm** |
+| Baterías | 6 × A76 / LR44 de 1,5 V (12 incluidas) |
+| Duración de baterías | Hasta 2 años en uso normal (según empaque) |
+| Cuerpo | Resistente a la corrosión |
+| Origen | China |
+
+### Cómo funciona
+* **Con alarma:** cierra el arco con la ranura hacia el lado de la llave. Suena un pitido y la alarma se activa 15 segundos después.
+* Si el candado se mueve o vibra dos veces en 5 segundos, la alarma suena en intervalos de 10 segundos mientras siga el movimiento. Esos 5 segundos permiten abrirlo con la llave sin que suene.
+* Una vez se detiene, la alarma se vuelve a activar a los 35 segundos.
+* **Sin alarma:** cierra el arco con la ranura hacia el lado contrario a la llave y funciona como un candado normal.
+
+> En vehículos o equipos en movimiento, úsalo como candado normal y activa la alarma solo cuando estén quietos.`,
+    stock: 10
+  },
+  {
+    id: 60,
+    name: "Candado de Disco con Alarma para Moto y Bicicleta, Kihuu",
+    price: 45000,
+    shortDescription: "Bloqueo para disco de freno con alarma de 110 dB para moto, scooter y bicicleta. Pasador de 7 mm, cierre a presión sin llave y resistente al agua.",
+    category: "Seguridad",
+    image: "/images/productos/candado-disco-alarma-kihuu-1.jpg",
+    images: [
+      "/images/productos/candado-disco-alarma-kihuu-1.jpg",
+      "/images/productos/candado-disco-alarma-kihuu-2.jpg",
+    ],
+    description: `## KIHUU Lock Alarm Disc Lock
+Candado para **disco de freno** con alarma sonora que disuade intentos de robo de motos, scooters y bicicletas.
+
+### Especificaciones
+| Dato | Valor |
+| Marca | **KIHUU Lock** |
+| Uso | Motocicleta, scooter y bicicleta |
+| Pasador | **7 mm** |
+| Alarma | **110 dB** |
+| Cierre | A presión, sin llave |
+| Alimentación | Baterías |
+| Protección | Resistente al agua |
+| Origen | China |
+
+### Cómo funciona
+* **Activar la alarma:** presiona el cilindro de la llave. Suena un pitido y, 3 segundos después, un pitido más largo indica que quedó armada.
+* Si alguien lo manipula, primero emite un aviso; si insiste, suena la alarma de 110 dB durante 10 segundos.
+* **Desactivar:** presiona el cilindro dos veces en menos de 3 segundos (suena un doble pitido) o abre el candado.
+
+> Guarda las instrucciones y la llave pequeña que trae para cambiar la batería más adelante.`,
     stock: 10
   }
 ];

@@ -67,6 +67,11 @@ export const productCatalog: ServerProduct[] = [
   { id: 53, name: "Esmeriladora Angular 4-1/2\" 1250W, TRUPER Industrial", price: 320000, category: "Herramientas Eléctricas", stock: 10 },
   { id: 54, name: "Tijera de Aviación 10\" Corte Recto Industrial, TOTAL", price: 38000, category: "Herramientas Manuales", stock: 10 },
   { id: 55, name: "Remachadora Manual 10.5\", TOTAL", price: 45000, category: "Sujeción", stock: 10 },
+  { id: 56, name: "Ventilador de Pedestal 16\" Negro 50W, Corona", price: 155000, category: "Hogar", stock: 10 },
+  { id: 57, name: "Registro Ducha de Bola 1/2\" Slim, Gerfor", price: 52000, category: "Hogar", stock: 10 },
+  { id: 58, name: "Candado Serie Sueca 124-70 Anticizalla, Yale", price: 145000, category: "Seguridad", stock: 10 },
+  { id: 59, name: "Candado con Alarma 110 dB Antirrobo, Arco 10 mm", price: 49000, category: "Seguridad", stock: 10 },
+  { id: 60, name: "Candado de Disco con Alarma para Moto y Bicicleta, Kihuu", price: 45000, category: "Seguridad", stock: 10 },
 ];
 
 /**
