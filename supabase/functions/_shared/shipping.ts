@@ -81,7 +81,7 @@ export const SHIPPING_CONFIG: ShippingConfig = {
  *
  * Revisión de las fichas (30-nov-2026): ninguna trae peso y medidas con empaque.
  * Solo algunas indican el peso del producto suelto, que no sirve para cobrar envío:
- *   #3 Pistola para pintar Truper: 626 g · #21 Pulidora 2000W 7": 5,4 kg · #34 Casco: 350 g
+ *   #3 Pistola para pintar Truper: 626 g · #21 Pulidora 2000W 7": 5,4 kg
  *   #45 Plomada: 225 g · #49 Martillo demoledor: 7 kg aprox. · #19 estuche 24 × 12 × 4 cm (sin peso)
  * Hay que pesar y medir cada producto empacado y registrarlo aquí.
  */

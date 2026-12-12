@@ -122,6 +122,13 @@ export const seoPrerender = (alias: Record<string, string>): Plugin => ({
         redirects.push(`/producto/${product.id} ${pagePath} 301`);
       }
 
+      // Productos retirados: sus direcciones (por id y por slug) llevan a la categoría en la tienda
+      const { RETIRED_PRODUCT_PATHS } = await server.ssrLoadModule("/src/data/productSlugs.ts");
+      for (const r of RETIRED_PRODUCT_PATHS as { id: number; slug: string; to: string }[]) {
+        if (products.some((p: { id: number }) => p.id === r.id)) throw new Error(`seoPrerender: #${r.id} figura como retirado pero sigue en el catálogo`);
+        redirects.push(`/producto/${r.slug} ${r.to} 301`, `/producto/${r.id} ${r.to} 301`);
+      }
+
       const sitemap = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

@@ -67,9 +67,9 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   "Bombas e Hidrolavadoras":
     "Electrobombas Truper y Pretul e hidrolavadoras Total en Villavicencio. Bombas de agua para casa y finca, envíos a toda Colombia.",
   Sujeción: "Herramientas de sujeción: hombre solo, alicates y pinzas de presión Truper y Stanley. Compra en FerreEcoTools, Villavicencio.",
-  Medición: "Herramientas de medición: flexómetros, plomadas y transportadores digitales. Compra en FerreEcoTools con envíos a toda Colombia.",
+  Medición: "Herramientas de medición: flexómetros y plomadas de latón. Compra en FerreEcoTools con envíos a toda Colombia.",
   Seguridad:
-    "Seguridad industrial y antirrobo: caretas para soldar, gafas, cascos, guantes, candados Yale y candados con alarma. FerreEcoTools, Villavicencio.",
+    "Seguridad y antirrobo: caretas y gafas para soldar, candados Yale para cortina, candados con alarma y bloqueos de disco. FerreEcoTools, Villavicencio.",
   Hogar: "Para el hogar: licuadoras, ventiladores Corona, registros de ducha Gerfor, multitomas Mercury y bases para electrodomésticos. FerreEcoTools, Villavicencio.",
 };
 

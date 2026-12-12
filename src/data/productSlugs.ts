@@ -36,15 +36,6 @@ export const PRODUCT_SLUGS: Record<number, string> = {
   30: "careta-para-soldar-aguila-pretul",
   31: "lijadora-orbital-240w-truper-pro",
   32: "electrobomba-1hp-60m-truper",
-  33: "transportador-de-angulos-digital",
-  34: "casco-de-seguridad-tipo-ii",
-  35: "lentes-de-proteccion-antirayas",
-  36: "guantes-de-cuero-reforzados",
-  37: "botas-de-seguridad-puntera-acero",
-  38: "mascarilla-respirador-n95-x10",
-  39: "arnes-de-seguridad-completo",
-  40: "protectores-auditivos-orejeras",
-  41: "chaleco-reflectante-alta-visibilidad",
   42: "licuadora-universal-1000w-vaso-vidrio",
   43: "destornillador-de-impacto-3-8-truper",
   44: "pulidora-angular-4-1-2-1100w-total",
@@ -71,3 +62,19 @@ export const PRODUCT_SLUGS: Record<number, string> = {
   65: "multitoma-8-salidas-mercury",
   66: "bomba-de-aire-manual-mv",
 };
+
+/**
+ * Productos retirados del catálogo (sin fotos reales, diciembre 2026).
+ * Sus direcciones antiguas redirigen a la tienda para no dejar enlaces rotos.
+ */
+export const RETIRED_PRODUCT_PATHS: { id: number; slug: string; to: string }[] = [
+  { id: 33, slug: "transportador-de-angulos-digital", to: "/tienda?category=Medici%C3%B3n" },
+  { id: 34, slug: "casco-de-seguridad-tipo-ii", to: "/tienda?category=Seguridad" },
+  { id: 35, slug: "lentes-de-proteccion-antirayas", to: "/tienda?category=Seguridad" },
+  { id: 36, slug: "guantes-de-cuero-reforzados", to: "/tienda?category=Seguridad" },
+  { id: 37, slug: "botas-de-seguridad-puntera-acero", to: "/tienda?category=Seguridad" },
+  { id: 38, slug: "mascarilla-respirador-n95-x10", to: "/tienda?category=Seguridad" },
+  { id: 39, slug: "arnes-de-seguridad-completo", to: "/tienda?category=Seguridad" },
+  { id: 40, slug: "protectores-auditivos-orejeras", to: "/tienda?category=Seguridad" },
+  { id: 41, slug: "chaleco-reflectante-alta-visibilidad", to: "/tienda?category=Seguridad" },
+];
