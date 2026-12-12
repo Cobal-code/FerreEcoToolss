@@ -53,13 +53,20 @@ const Shop = () => {
       .slice(0, 8); // Only top 8 best sellers
   };
 
+  // La URL manda: al elegir otra categoría desde el menú o buscar desde el encabezado
+  // estando ya en la tienda, la página sigue montada y debe actualizar sus filtros
+  const urlCategory = searchParams.get("category") || "all";
+  const urlSearch = searchParams.get("search") || "";
+  const urlBestsellers = searchParams.get("filter") === "bestsellers";
   useEffect(() => {
-    // Check for bestsellers filter from URL
-    const filterParam = searchParams.get("filter");
-    if (filterParam === "bestsellers") {
-      setShowBestsellersOnly(true);
-    }
-  }, []);
+    setSelectedCategory(urlCategory);
+  }, [urlCategory]);
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
+  useEffect(() => {
+    setShowBestsellersOnly(urlBestsellers);
+  }, [urlBestsellers]);
 
   useEffect(() => {
     let result = showBestsellersOnly ? getBestSellers() : [...products];
