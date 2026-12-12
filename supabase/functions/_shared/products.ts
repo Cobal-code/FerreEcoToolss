@@ -72,6 +72,12 @@ export const productCatalog: ServerProduct[] = [
   { id: 58, name: "Candado Serie Sueca 124-70 Anticizalla, Yale", price: 145000, category: "Seguridad", stock: 10 },
   { id: 59, name: "Candado con Alarma 110 dB Antirrobo, Arco 10 mm", price: 49000, category: "Seguridad", stock: 10 },
   { id: 60, name: "Candado de Disco con Alarma para Moto y Bicicleta, Kihuu", price: 45000, category: "Seguridad", stock: 10 },
+  { id: 61, name: "Candado para Cortina 162 de 80 mm, Yale", price: 110000, category: "Seguridad", stock: 10 },
+  { id: 62, name: "Esmeriladora Angular 4-1/2\" 850W, Knox KPT202", price: 110000, category: "Herramientas Eléctricas", stock: 10 },
+  { id: 63, name: "Kit Llave de Impacto Inalámbrica 1/2\" 20V Brushless 405 Nm, TOTAL", price: 480000, category: "Herramientas Eléctricas", stock: 10 },
+  { id: 64, name: "Base Ajustable con Ruedas para Lavadora y Nevera 200 kg", price: 55000, category: "Hogar", stock: 10 },
+  { id: 65, name: "Multitoma 8 Salidas 0.9 m con Supresor de Picos, Mercury", price: 48000, category: "Hogar", stock: 10 },
+  { id: 66, name: "Bomba de Aire Manual Multifuncional, MV", price: 25000, category: "Herramientas Manuales", stock: 10 },
 ];
 
 /**

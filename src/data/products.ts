@@ -2044,6 +2044,7 @@ Registro de **paso de bola** para empotrar, que abre y cierra el agua de la duch
     image: "/images/productos/candado-yale-sueca-124-70-1.jpg",
     images: [
       "/images/productos/candado-yale-sueca-124-70-1.jpg",
+      "/images/productos/candado-yale-sueca-124-70-2.jpg",
     ],
     description: `## YALE Serie Sueca 124-70
 Candado de **alta seguridad** con gancho protegido, pensado para cortinas metálicas, rejas y portones.
@@ -2131,6 +2132,202 @@ Candado para **disco de freno** con alarma sonora que disuade intentos de robo d
 * **Desactivar:** presiona el cilindro dos veces en menos de 3 segundos (suena un doble pitido) o abre el candado.
 
 > Guarda las instrucciones y la llave pequeña que trae para cambiar la batería más adelante.`,
+    stock: 10
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PRODUCTOS INCORPORADOS DESDE Downloads/Fotos (diciembre 2026)
+  // Descripciones sin ## ni **. Precios sugeridos según referencias de Google: revisar.
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: 61,
+    name: "Candado para Cortina 162 de 80 mm, Yale",
+    price: 110000,
+    shortDescription: "Candado horizontal para cortina metálica de 80 mm con cuerpo y cilindro de latón, gancho de acero endurecido, protección antisegueta y anticizalla, y 3 llaves.",
+    category: "Seguridad",
+    image: "/images/productos/candado-yale-cortina-162-80-1.jpg",
+    images: [
+      "/images/productos/candado-yale-cortina-162-80-1.jpg",
+      "/images/productos/candado-yale-cortina-162-80-2.jpg",
+      "/images/productos/candado-yale-cortina-162-80-3.jpg",
+    ],
+    description: `Candado Yale serie 162 para cortinas metálicas de locales, bodegas y garajes. Su gancho queda protegido dentro del cuerpo, lo que dificulta cortarlo.
+
+| Dato | Valor |
+| Marca | Yale |
+| Serie | 162 para cortina |
+| SKU | 0010719 |
+| Ancho | 80 mm |
+| Medidas (según empaque) | A 80 mm · B 57 mm · C 30 mm · D 20 mm · E 12 mm |
+| Cuerpo | Latón |
+| Cilindro | Latón |
+| Gancho | Acero endurecido |
+| Protección | Antisegueta y anticizalla |
+| Garantía | De por vida (según empaque) |
+
+Incluye:
+- Candado
+- 3 llaves
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 62,
+    name: "Esmeriladora Angular 4-1/2\" 850W, Knox KPT202",
+    price: 110000,
+    shortDescription: "Esmeriladora angular de 4-1/2\" y 850W a 11.000 RPM para cortar y desbastar metal. Eje 5/8\", incluye guarda, mango lateral y llave. Garantía de 3 años.",
+    category: "Herramientas Eléctricas",
+    image: "/images/productos/esmeriladora-knox-kpt202-1.jpg",
+    images: [
+      "/images/productos/esmeriladora-knox-kpt202-1.jpg",
+      "/images/productos/esmeriladora-knox-kpt202-2.jpg",
+      "/images/productos/esmeriladora-knox-kpt202-3.jpg",
+      "/images/productos/esmeriladora-knox-kpt202-4.jpg",
+      "/images/productos/esmeriladora-knox-kpt202-5.jpg",
+      "/images/productos/esmeriladora-knox-kpt202-6.jpg",
+    ],
+    description: `Esmeriladora angular Knox de la línea profesional, para cortar, desbastar y pulir metal con discos de 4-1/2 pulgadas.
+
+| Dato | Valor |
+| Marca | Knox Leistung |
+| Referencia | KPT202 |
+| Disco | 4-1/2" (115 mm) |
+| Potencia | 850 W |
+| Velocidad | 11.000 RPM |
+| Eje | 5/8" |
+| Voltaje | 110 V ~ 60 Hz |
+| Línea | Profesional |
+| Garantía | 3 años (según empaque) |
+
+Incluye:
+- Esmeriladora
+- Guarda de protección
+- Mango lateral
+- Llave para el disco
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 63,
+    name: "Kit Llave de Impacto Inalámbrica 1/2\" 20V Brushless 405 Nm, TOTAL",
+    price: 480000,
+    shortDescription: "Llave de impacto inalámbrica de 1/2\" y 20V con motor sin escobillas y 405 Nm. Incluye 2 baterías, cargador, lámpara de trabajo, 10 copas de impacto, 10 puntas y maletín.",
+    category: "Herramientas Eléctricas",
+    image: "/images/productos/kit-llave-impacto-total-20v-1.jpg",
+    images: [
+      "/images/productos/kit-llave-impacto-total-20v-1.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-2.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-3.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-4.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-5.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-6.jpg",
+      "/images/productos/kit-llave-impacto-total-20v-7.jpg",
+    ],
+    description: `Kit TOTAL con llave de impacto inalámbrica para aflojar y apretar tuercas de llantas, chasis y estructuras sin necesidad de compresor.
+
+| Dato | Valor |
+| Marca | TOTAL |
+| Herramienta | Llave de impacto inalámbrica |
+| Encastre | 1/2" |
+| Torque | 405 Nm |
+| Motor | Sin escobillas (brushless) |
+| Sistema de baterías | 20V Li-ion |
+| Baterías | 2 de 20V y 2,0 Ah |
+
+Incluye:
+- Llave de impacto 1/2"
+- 2 baterías 20V 2,0 Ah
+- Cargador
+- Lámpara de trabajo LED
+- 10 copas de impacto de 1/2"
+- 10 puntas para atornillar de 65 mm
+- Maletín rígido
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 64,
+    name: "Base Ajustable con Ruedas para Lavadora y Nevera 200 kg",
+    price: 55000,
+    shortDescription: "Base metálica con ruedas para mover lavadoras, neveras y estufas. Se ajusta de 40x70 cm a 70x70 cm y soporta hasta 200 kg.",
+    category: "Hogar",
+    image: "/images/productos/base-ajustable-electrodomesticos-kbn16-1.jpg",
+    images: [
+      "/images/productos/base-ajustable-electrodomesticos-kbn16-1.jpg",
+      "/images/productos/base-ajustable-electrodomesticos-kbn16-2.jpg",
+    ],
+    description: `Base de cuatro soportes con ruedas para levantar y desplazar electrodomésticos pesados al limpiar o reorganizar el espacio.
+
+| Dato | Valor |
+| Modelo | KBN-16 |
+| Uso | Lavadora, nevera y otros electrodomésticos |
+| Medida ajustable | 40x70 cm |
+| Medida máxima | 70x70 cm |
+| Carga máxima | 200 kg |
+| Soportes | 4, metálicos, con ruedas dobles |
+| Origen | China |
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 65,
+    name: "Multitoma 8 Salidas 0.9 m con Supresor de Picos, Mercury",
+    price: 48000,
+    shortDescription: "Multitoma de 8 tomas con polo a tierra, supresor de picos de 1875W, desconexión por alto o bajo voltaje, interruptor y cable de 0,9 m. Garantía de 36 meses.",
+    category: "Hogar",
+    image: "/images/productos/multitoma-mercury-8-salidas-eca109-1.jpg",
+    images: [
+      "/images/productos/multitoma-mercury-8-salidas-eca109-1.jpg",
+      "/images/productos/multitoma-mercury-8-salidas-eca109-2.jpg",
+    ],
+    description: `Multitoma Mercury Promax para conectar y proteger electrodomésticos, equipos de oficina, videojuegos, impresoras, módem y decodificadores.
+
+| Dato | Valor |
+| Marca | Mercury Promax |
+| Referencia | MER-P09 (código ECA109) |
+| Tomas | 8 con polo a tierra |
+| Capacidad | 1875 W / 15 A |
+| Voltaje nominal | 125 V AC |
+| Frecuencia | 50-60 Hz |
+| Cable | 0,9 m |
+| Protección | Supresor de picos, protección contra apagones y desconexión por alto o bajo voltaje |
+| Material | ABS con retardante a la llama |
+| Uso | Interior |
+| Garantía | 36 meses (según empaque) |
+
+No la uses en exteriores ni lugares húmedos, no cortes el polo a tierra de la clavija y no conectes hornos microondas, planchas ni equipos que superen su capacidad.
+
+> Producto nuevo en empaque original.`,
+    stock: 10
+  },
+  {
+    id: 66,
+    name: "Bomba de Aire Manual Multifuncional, MV",
+    price: 25000,
+    shortDescription: "Bomba de aire manual liviana con manguera y adaptadores para inflar llantas de bicicleta, balones y otros inflables.",
+    category: "Herramientas Manuales",
+    image: "/images/productos/bomba-aire-multifuncional-mv-1.jpg",
+    images: [
+      "/images/productos/bomba-aire-multifuncional-mv-1.jpg",
+      "/images/productos/bomba-aire-multifuncional-mv-2.jpg",
+    ],
+    description: `Bomba de aire de mano para inflar llantas de bicicleta, balones y artículos inflables.
+
+| Dato | Valor |
+| Marca | MV |
+| Tipo | Bomba de aire manual |
+| Uso | Bicicletas, balones e inflables |
+| Diseño | Liviano, ergonómico y de fácil agarre |
+
+Incluye:
+- Bomba con manguera
+- Adaptadores para inflar
+
+> Producto nuevo en empaque original.`,
     stock: 10
   }
 ];

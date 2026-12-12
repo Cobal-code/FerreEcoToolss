@@ -64,4 +64,10 @@ export const PRODUCT_SLUGS: Record<number, string> = {
   58: "candado-serie-sueca-124-70-yale",
   59: "candado-con-alarma-110-db",
   60: "candado-de-disco-con-alarma-kihuu",
+  61: "candado-para-cortina-162-80-mm-yale",
+  62: "esmeriladora-angular-4-1-2-850w-knox",
+  63: "kit-llave-de-impacto-1-2-20v-total",
+  64: "base-ajustable-con-ruedas-lavadora-nevera",
+  65: "multitoma-8-salidas-mercury",
+  66: "bomba-de-aire-manual-mv",
 };

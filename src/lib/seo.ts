@@ -70,7 +70,7 @@ export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   Medición: "Herramientas de medición: flexómetros, plomadas y transportadores digitales. Compra en FerreEcoTools con envíos a toda Colombia.",
   Seguridad:
     "Seguridad industrial y antirrobo: caretas para soldar, gafas, cascos, guantes, candados Yale y candados con alarma. FerreEcoTools, Villavicencio.",
-  Hogar: "Para el hogar: licuadoras, ventiladores de pedestal Corona y registros de ducha Gerfor. Compra en FerreEcoTools, Villavicencio, con envíos a toda Colombia.",
+  Hogar: "Para el hogar: licuadoras, ventiladores Corona, registros de ducha Gerfor, multitomas Mercury y bases para electrodomésticos. FerreEcoTools, Villavicencio.",
 };
 
 export const getCategoryTitle = (category: string): string => `${category} | ${SITE_NAME}`;
