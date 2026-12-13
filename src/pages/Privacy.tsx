@@ -126,6 +126,11 @@ const Privacy = () => {
                 <strong>Cloudflare</strong>: alojamiento y entrega del sitio web.
               </li>
               <li>
+                <strong>Google (reseñas)</strong>: la sección de reseñas de la página de inicio muestra opiniones
+                publicadas en Google Maps; las fotos de perfil de sus autores se cargan desde servidores de Google, que
+                reciben la dirección IP y los datos del navegador de quien visita la página.
+              </li>
+              <li>
                 <strong>Transportadoras</strong>: reciben nombre, teléfono, dirección y ciudad para entregar el pedido.
               </li>
               <li>

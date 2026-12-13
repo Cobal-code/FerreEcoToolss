@@ -20,7 +20,7 @@ export const buildSecurityHeaders = (html: string): Record<string, string> => {
     `script-src 'self' ${inlineScriptHashes(html).join(" ")}`.trim(),
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://*.supabase.co",
+    "img-src 'self' data: blob: https://*.supabase.co https://*.googleusercontent.com",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
     "frame-src https://www.google.com https://maps.google.com",
     "object-src 'none'",

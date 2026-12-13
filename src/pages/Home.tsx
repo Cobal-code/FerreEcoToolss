@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { getWebpSrc } from "@/lib/imageSrc";
 import { HeroWrench } from "@/components/HeroWrench";
 import { HomeLocationMap } from "@/components/HomeLocationMap";
+import { GoogleReviews } from "@/components/GoogleReviews";
 
 const categoryIcons: Record<string, LucideIcon> = {
   "Herramientas Manuales": Hammer,
@@ -263,6 +264,9 @@ const Home = () => {
 
       {/* Ubicación */}
       <HomeLocationMap />
+
+      {/* Reseñas del local en Google (justo encima del pie de página) */}
+      <GoogleReviews />
     </div>
   );
 };

@@ -41,7 +41,7 @@ export const PAYMENT_METHODS = ["Efectivo", "Nequi", "Daviplata", "Bancolombia",
 
 /** Versiones vigentes de los documentos legales; se guardan con cada autorización y pedido */
 export const TERMS_VERSION = "2026-11-30.2";
-export const PRIVACY_VERSION = "2026-11-30";
-export const LEGAL_UPDATED_LABEL = "30 de noviembre de 2026";
+export const PRIVACY_VERSION = "2026-12-12";
+export const LEGAL_UPDATED_LABEL = "12 de diciembre de 2026";
 
 export const SELLER_LABEL = LEGAL_NAME ? `${LEGAL_NAME}${NIT ? ` (NIT ${NIT})` : ""}` : TRADE_NAME;
